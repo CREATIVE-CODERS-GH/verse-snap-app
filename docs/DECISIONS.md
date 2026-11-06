@@ -40,3 +40,10 @@ Short records of choices worth not re-litigating. Newest last. Longer write-ups:
   lists). Nitro now picks its target from the environment only: Vercel (`VERCEL=1`) output is byte-identical to before;
   a local build with no environment variables is a Node server instead of the old Cloudflare default. Lovable-only
   extras (sandbox detection, error loggers, assets proxy, devtools injection) are gone. The retired-project guards stay.
+- **Study Together S1 (2026-10-26, local only):** rooms use `study_type` (open|guided) + `room_format` (solo|duo|group);
+  the host is a member row with a commit-time exactly-one-host invariant and deterministic succession (earliest
+  `joined_at`, then user id) with a visible timeline notice; account deletion detaches messages (author NULL),
+  `erase_my_study_messages()` is the opt-in erase path (needs the future delete-account flow); messages are written
+  only through functions (15-minute edit, tombstones, one-level replies); join failures are counted persistently;
+  reports are invisible to hosts, 90-day post-resolution retention is provisional pending owner/legal review.
+  Nothing applied to Supabase yet. See `docs/audit/STUDY_TOGETHER_S1.md`.

@@ -19,6 +19,12 @@
   the Vercel Preview build is confirmed.
 - **Housekeeping:** `prod/pre-main-cutover-306bf67` backup tag was never created; skip unless wanted.
 
+## Study Together S1 (prepared locally, awaiting owner review)
+Branch `feature/study-together-s1` (uncommitted). Open Study DB foundation is written and passes the isolated
+harness (`npm run test:db:study`, 171 checks) but is **not applied anywhere**. Details, risks and the proposed
+apply sequence: `docs/audit/STUDY_TOGETHER_S1.md`. Next: owner review, then a separate approval for
+`db push --dry-run` / apply. No Study UI exists yet (`STUDY_TOGETHER_ENABLED=false`).
+
 ## Done and live
 - Free Bible Search (WEB/ASV/BSB), Reflection Journal (1C), Reader improvements and Saved hubs (1D),
   cross-references (1E), offline Bible reading (1F: IndexedDB downloads + service worker, in Production,

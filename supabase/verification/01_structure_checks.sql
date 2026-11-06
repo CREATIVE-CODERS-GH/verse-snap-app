@@ -36,7 +36,7 @@ with checks(sort, check_name, pass) as (
   union all
   -- 4. Policies: own-row, authenticated-only, using (select auth.uid())
   select 40, 'policy ok: ' || tablename || ' / ' || policyname,
-         (tablename = 'translations'
+         (tablename = 'translations' or tablename like 'study\_%'  -- study tables: checked by 09
           or (roles = '{authenticated}' and cmd = 'ALL'
               and qual ilike '%select auth.uid()%' and with_check ilike '%select auth.uid()%'))
   from pg_policies where schemaname = 'public'
@@ -48,7 +48,7 @@ with checks(sort, check_name, pass) as (
          (select count(*) = 4 + (select count(*) from unnest(array['public.highlights', 'public.notebooks',
                                                                    'public.reflections']) t
                                   where to_regclass(t) is not null)
-            from pg_policies where schemaname = 'public')
+            from pg_policies where schemaname = 'public' and tablename not like 'study\_%')
 
   union all
   -- 5. Trigger and hardened function
