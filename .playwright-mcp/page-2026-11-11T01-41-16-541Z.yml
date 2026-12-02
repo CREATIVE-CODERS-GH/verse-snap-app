@@ -1,0 +1,10 @@
+- generic [active] [ref=f21e1]:
+  - generic [ref=f21e11]:
+    - heading "Set a new password" [level=1] [ref=f21e12]
+    - paragraph [ref=f21e13]: Choose a password you will remember.
+    - generic [ref=f21e14]:
+      - generic [ref=f21e15]:
+        - text: New password
+        - textbox "New password" [ref=f21e16]
+      - button "Update password" [ref=f21e17] [cursor=pointer]
+  - region "Notifications alt+T"

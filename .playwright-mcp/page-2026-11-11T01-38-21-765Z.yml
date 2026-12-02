@@ -1,0 +1,33 @@
+- generic [active] [ref=f2e1]:
+  - generic [ref=f2e2]:
+    - banner [ref=f2e3]:
+      - generic [ref=f2e4]:
+        - button "Go back" [ref=f2e5]
+        - heading "Search" [level=1] [ref=f2e8]
+    - generic [ref=f2e9]:
+      - search [ref=f2e11]:
+        - generic [ref=f2e12]:
+          - button "Search the Bible" [ref=f2e13]
+          - textbox "Bible reference or description" [ref=f2e16]:
+            - /placeholder: Search verses, references...
+      - generic [ref=f2e17]:
+        - region "Search suggestions" [ref=f2e18]:
+          - heading "Try searching for:" [level=3] [ref=f2e22]
+          - list [ref=f2e23]:
+            - listitem [ref=f2e24]:
+              - button "Peace" [ref=f2e25]
+            - listitem [ref=f2e30]:
+              - button "Renewing your mind" [ref=f2e31]
+            - listitem [ref=f2e36]:
+              - button "Comfort in trials" [ref=f2e37]
+            - listitem [ref=f2e42]:
+              - button "John 3:16" [ref=f2e43]
+            - listitem [ref=f2e48]:
+              - button "Hope" [ref=f2e49]
+        - link "Have a physical Bible? Snap a photo to find any page or passage Open Camera" [ref=f2e54] [cursor=pointer]:
+          - /url: /scan
+          - generic [ref=f2e60]:
+            - generic [ref=f2e61]: Have a physical Bible?
+            - generic [ref=f2e62]: Snap a photo to find any page or passage
+          - generic [ref=f2e63]: Open Camera
+  - region "Notifications alt+T"

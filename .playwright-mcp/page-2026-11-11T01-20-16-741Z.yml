@@ -1,0 +1,16 @@
+- generic:
+  - main [ref=e3]:
+    - generic [ref=e27]:
+      - button "Skip" [ref=e29]
+      - generic [ref=e30]:
+        - paragraph [ref=e32]: Verse Snap
+        - heading "Speak a Verse" [active] [level=1] [ref=e33]
+      - generic [aria-hidden] [ref=e50]: Speak a verse…
+      - generic [ref=e55]:
+        - navigation "Onboarding progress" [ref=e57]:
+          - button "Go to screen 1 of 4" [ref=e58]
+          - button "Go to screen 2 of 4" [ref=e60]
+          - button "Go to screen 3 of 4" [ref=e62]
+          - button "Go to screen 4 of 4" [ref=e64]
+        - button "Continue" [ref=e66]
+  - region "Notifications alt+T"

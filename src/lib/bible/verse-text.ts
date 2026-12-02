@@ -52,5 +52,7 @@ export function assembleVerseText(content: unknown): string {
       ATTACHES_FORWARD.test(text);
     text += joined ? piece : ` ${piece}`;
   }
-  return text.replace(/\s+/g, " ").trim();
+  // KJV-family sources mark paragraph starts with a pilcrow; it is a typesetting mark, not verse text,
+  // and the reading fonts draw it as a heavy stray glyph.
+  return text.replace(/¶/g, " ").replace(/\s+/g, " ").trim();
 }

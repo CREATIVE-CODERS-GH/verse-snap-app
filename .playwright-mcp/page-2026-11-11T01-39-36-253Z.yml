@@ -1,0 +1,19 @@
+- generic [active] [ref=f10e1]:
+  - generic [ref=f10e2]:
+    - navigation [ref=f10e3]:
+      - button "Go back" [ref=f10e4]
+      - heading "Say a Verse" [level=1]
+    - main [ref=f10e7]:
+      - button "Start voice search" [ref=f10e12]
+      - generic [ref=f10e15]:
+        - heading "Speak a Bible reference" [level=2] [ref=f10e16]
+        - status [ref=f10e17]: Starting the microphone…
+        - generic [ref=f10e18]:
+          - generic [ref=f10e19]: "For example:"
+          - generic [ref=f10e20]: “John 3:16”
+          - generic [ref=f10e21]: “Hebrews chapter two verse five”
+          - generic [ref=f10e22]: “the verse about renewing your mind”
+        - paragraph [ref=f10e23]: Starting the microphone…
+    - contentinfo [ref=f10e24]:
+      - button "Cancel" [ref=f10e25]
+  - region "Notifications alt+T"

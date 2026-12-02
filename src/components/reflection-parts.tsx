@@ -46,7 +46,7 @@ export function JournalHeader({ onBack, menu }: { onBack: () => void; menu: Reac
             <ArrowLeftIcon className="h-[22px] w-[22px]" />
           </button>
           <h1 className="truncate pr-2 font-display text-xl font-medium leading-7 text-ch-on-surface">
-            Verse Reflection &amp; Note Journal
+            Reflection Journal
           </h1>
         </div>
         <div className="flex shrink-0 items-center gap-1">{menu}</div>
@@ -94,11 +94,15 @@ export function ReferenceCard({
       <blockquote className="scripture-card relative pl-2 italic text-ch-on-surface">
         {verseText}
       </blockquote>
-      <div className="flex items-center justify-between gap-3 pt-1 text-[11px] font-medium leading-[14px] text-ch-on-surface-variant">
-        <span className="flex min-w-0 items-center gap-1">
-          <PagesIcon className="h-[15px] w-[15px] shrink-0" aria-hidden />
-          <span className="min-w-0">{theme}</span>
-        </span>
+      <div
+        className={`flex items-center gap-3 pt-1 text-[11px] font-medium leading-[14px] text-ch-on-surface-variant ${theme ? "justify-between" : "justify-end"}`}
+      >
+        {theme ? (
+          <span className="flex min-w-0 items-center gap-1">
+            <PagesIcon className="h-[15px] w-[15px] shrink-0" aria-hidden />
+            <span className="min-w-0">{theme}</span>
+          </span>
+        ) : null}
         {contextLink}
       </div>
     </section>

@@ -145,7 +145,7 @@ function ReferencesPage() {
             <ArrowLeftIcon className="h-[22px] w-[22px]" />
           </button>
           <h1 className="min-w-0 flex-1 truncate font-display text-xl font-medium">
-            Scriptural Cross References Explorer
+            Cross References
           </h1>
         </div>
       </header>

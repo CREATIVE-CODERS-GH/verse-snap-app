@@ -31,8 +31,11 @@ apply sequence: `docs/audit/STUDY_TOGETHER_S1.md`. Next: owner review, then a se
   owner-tested). Details in `docs/PROJECT_STATUS.md`.
 
 ## Pending follow-ups
-- Reflect screen (`reflect.$translation.$book.$chapter.$verse.tsx`): the invalid-reference state has no
-  recovery action; "Search Manually" should be primary.
+- (Done, uncommitted) QA pass fixes: Reflect blocks the editor for a missing verse with "Search Manually";
+  KJV `¶` stripped in `assembleVerseText`; shorter Compare/References/Reflection headers; Compare hides the
+  empty "Greek Root Nuance" card; generic route loader says "Loading…"; `/reset-password` shows an
+  expired-link state without a recovery session. Still open: Voice/Scan have no no-device state to verify on a
+  phone; scan backdrop image has a baked-in "Camera Unrecognized" dialog.
 - Phase B remaining: router calibration + evaluation on the existing index (recommended first), then KJAV
   indexing (needs the UK rights decision), credits line, Romans verse map.
 

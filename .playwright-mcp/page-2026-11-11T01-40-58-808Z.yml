@@ -1,0 +1,17 @@
+- generic [active] [ref=f18e1]:
+  - generic [ref=f18e2]:
+    - banner [ref=f18e3]:
+      - button "Go back" [ref=f18e4]
+      - heading "John 3:99" [level=1] [ref=f18e7]
+      - 'button "Bible translation: KJAV. Change translation" [ref=f18e8]':
+        - generic [ref=f18e9]: KJAV
+    - main [ref=f18e13]:
+      - generic [ref=f18e21]:
+        - heading "Verse not found" [level=2] [ref=f18e35]
+        - paragraph [ref=f18e36]: We couldn't find that Bible reference. Try speaking again or search for a different verse.
+        - generic [ref=f18e38]:
+          - link "Speak Again" [ref=f18e39] [cursor=pointer]:
+            - /url: /voice
+          - link "Search Manually" [ref=f18e42] [cursor=pointer]:
+            - /url: /search
+  - region "Notifications alt+T"

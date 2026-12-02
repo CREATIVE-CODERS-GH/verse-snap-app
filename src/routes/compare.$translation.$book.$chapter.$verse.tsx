@@ -209,7 +209,7 @@ function ComparePage() {
               <ArrowLeftIcon className="h-[22px] w-[22px]" />
             </button>
             <h1 className="truncate pr-2 font-display text-xl font-medium leading-7">
-              Multi Translation Comparison View
+              Compare Translations
             </h1>
           </div>
           <DropdownMenu.Root>
@@ -356,69 +356,72 @@ function ComparePage() {
           })}
         </ol>
 
-        <section className="mt-5 rounded-2xl border border-brand-border bg-brand-surface shadow-sm">
-          <button
-            type="button"
-            aria-expanded={rootsOpen}
-            onClick={() => setRootsOpen((open) => !open)}
-            className="flex w-full items-center justify-between gap-3 p-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-focus"
-          >
-            <span className="flex items-center gap-3">
-              <span
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-gold-soft text-brand-gold-text"
+        {/* Only shown when this verse has original-language notes; an empty placeholder card is noise. */}
+        {notes.length === 0 ? null : (
+          <section className="mt-5 rounded-2xl border border-brand-border bg-brand-surface shadow-sm">
+            <button
+              type="button"
+              aria-expanded={rootsOpen}
+              onClick={() => setRootsOpen((open) => !open)}
+              className="flex w-full items-center justify-between gap-3 p-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-focus"
+            >
+              <span className="flex items-center gap-3">
+                <span
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-gold-soft text-brand-gold-text"
+                  aria-hidden
+                >
+                  <PagesIcon className="h-[18px] w-[18px]" />
+                </span>
+                <span>
+                  <span className="flex items-center gap-2 text-[15px] font-semibold text-brand-text">
+                    Greek Root Nuance {notes.length ? <SampleBadge /> : null}
+                  </span>
+                  <span className="block text-[12px] text-brand-text-muted">
+                    Key translational divergence breakdown
+                  </span>
+                </span>
+              </span>
+              <ChevronDownIcon
+                className={cn(
+                  "h-5 w-5 text-brand-text-muted transition-transform",
+                  rootsOpen && "rotate-180",
+                )}
                 aria-hidden
-              >
-                <PagesIcon className="h-[18px] w-[18px]" />
-              </span>
-              <span>
-                <span className="flex items-center gap-2 text-[15px] font-semibold text-brand-text">
-                  Greek Root Nuance {notes.length ? <SampleBadge /> : null}
-                </span>
-                <span className="block text-[12px] text-brand-text-muted">
-                  Key translational divergence breakdown
-                </span>
-              </span>
-            </span>
-            <ChevronDownIcon
-              className={cn(
-                "h-5 w-5 text-brand-text-muted transition-transform",
-                rootsOpen && "rotate-180",
-              )}
-              aria-hidden
-            />
-          </button>
-          {rootsOpen ? (
-            <div className="space-y-4 border-t border-brand-border px-4 pb-4 pt-3">
-              {notes.length === 0 ? (
-                <p className="text-[13px] text-brand-text-muted">
-                  Original-language notes for this verse aren’t available yet.
-                </p>
-              ) : (
-                notes.map((note) => (
-                  <div key={note.strongs}>
-                    <div className="flex items-baseline justify-between gap-2">
-                      <span
-                        className="font-display text-xl font-bold text-brand-primary"
-                        lang="grc"
-                      >
-                        {note.word}
-                      </span>
-                      <span className="text-[11px] text-brand-text-muted">
-                        {note.strongs} • {note.form}
-                      </span>
+              />
+            </button>
+            {rootsOpen ? (
+              <div className="space-y-4 border-t border-brand-border px-4 pb-4 pt-3">
+                {notes.length === 0 ? (
+                  <p className="text-[13px] text-brand-text-muted">
+                    Original-language notes for this verse aren’t available yet.
+                  </p>
+                ) : (
+                  notes.map((note) => (
+                    <div key={note.strongs}>
+                      <div className="flex items-baseline justify-between gap-2">
+                        <span
+                          className="font-display text-xl font-bold text-brand-primary"
+                          lang="grc"
+                        >
+                          {note.word}
+                        </span>
+                        <span className="text-[11px] text-brand-text-muted">
+                          {note.strongs} • {note.form}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-[14px] font-medium text-brand-text">
+                        <span className="capitalize">{note.transliteration}</span> — “{note.gloss}”
+                      </p>
+                      <p className="mt-0.5 text-[12.5px] leading-relaxed text-brand-text-muted">
+                        {note.meaning}
+                      </p>
                     </div>
-                    <p className="mt-1 text-[14px] font-medium text-brand-text">
-                      <span className="capitalize">{note.transliteration}</span> — “{note.gloss}”
-                    </p>
-                    <p className="mt-0.5 text-[12.5px] leading-relaxed text-brand-text-muted">
-                      {note.meaning}
-                    </p>
-                  </div>
-                ))
-              )}
-            </div>
-          ) : null}
-        </section>
+                  ))
+                )}
+              </div>
+            ) : null}
+          </section>
+        )}
 
         <div className="mt-5 flex items-center justify-between gap-3 rounded-2xl bg-brand-surface-muted px-4 py-3">
           <span className="flex items-center gap-2 text-[13px] text-brand-text">

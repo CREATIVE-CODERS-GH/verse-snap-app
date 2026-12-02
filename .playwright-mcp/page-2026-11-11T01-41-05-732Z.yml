@@ -1,0 +1,67 @@
+- generic [active] [ref=f20e1]:
+  - generic [ref=f20e2]:
+    - banner [ref=f20e3]:
+      - generic [ref=f20e4]:
+        - button "Go back" [ref=f20e5]
+        - heading "Verse Card Creator Studio" [level=1] [ref=f20e8]
+    - main [ref=f20e9]:
+      - generic [ref=f20e10]:
+        - generic [ref=f20e11]:
+          - paragraph [ref=f20e12]: Verse Studio
+          - paragraph [ref=f20e13]: John 3:16 Customizer
+        - button "Export" [disabled] [ref=f20e14]
+      - radiogroup "Card format" [ref=f20e20]:
+        - radio "9:16 Story" [checked] [ref=f20e21]:
+          - generic [ref=f20e22]: 9:16
+          - generic [ref=f20e23]: Story
+        - radio "1:1 Square" [ref=f20e24]:
+          - generic [ref=f20e25]: 1:1
+          - generic [ref=f20e26]: Square
+        - radio "4:5 Portrait" [ref=f20e27]:
+          - generic [ref=f20e28]: 4:5
+          - generic [ref=f20e29]: Portrait
+      - status [ref=f20e31]:
+        - paragraph [ref=f20e36]: Finding your verse…
+        - paragraph [ref=f20e37]: This won't take long.
+      - generic [ref=f20e38]:
+        - generic [ref=f20e39]:
+          - heading "Theme & Background" [level=2] [ref=f20e40]
+          - generic [ref=f20e41]: Misty Pine
+        - radiogroup "Theme and background" [ref=f20e42]:
+          - radio "Misty Pine" [checked] [ref=f20e43]:
+            - generic [ref=f20e47]: Pine
+          - radio "Morning Light" [ref=f20e48]:
+            - generic [ref=f20e50]: Morning
+          - radio "Old Parchment" [ref=f20e51]:
+            - generic [ref=f20e53]: Parchment
+          - radio "Evening Slate" [ref=f20e54]:
+            - generic [ref=f20e56]: Slate
+          - radio "Quiet Dawn" [ref=f20e57]:
+            - generic [ref=f20e59]: Dawn
+      - generic [ref=f20e60]:
+        - heading "Typography Style" [level=2] [ref=f20e62]
+        - radiogroup "Typography style" [ref=f20e63]:
+          - radio "Serif Editorial" [checked] [ref=f20e64]:
+            - generic [ref=f20e65]: Serif
+            - generic [ref=f20e66]: Editorial
+          - radio "Sans Modern" [ref=f20e67]:
+            - generic [ref=f20e68]: Sans
+            - generic [ref=f20e69]: Modern
+          - radio "Grace Poetic" [ref=f20e70]:
+            - generic [ref=f20e71]: Grace
+            - generic [ref=f20e72]: Poetic
+      - generic [ref=f20e73]:
+        - generic [ref=f20e74]:
+          - heading "Text Scale" [level=2] [ref=f20e75]
+          - generic [ref=f20e76]: Medium
+        - generic [ref=f20e77]:
+          - generic [aria-hidden] [ref=f20e78]: T
+          - slider "Text scale" [ref=f20e79] [cursor=pointer]: "1"
+          - generic [aria-hidden] [ref=f20e80]: T
+      - generic [ref=f20e81]:
+        - heading "Instant Export" [level=2] [ref=f20e82]
+        - generic [ref=f20e83]:
+          - button "Save Photo" [disabled] [ref=f20e84]
+          - button "IG Story" [disabled] [ref=f20e88]
+          - button "Copy" [disabled] [ref=f20e93]
+  - region "Notifications alt+T"

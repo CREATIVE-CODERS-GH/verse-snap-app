@@ -100,7 +100,7 @@ describe("reflection suggestions (sample content)", () => {
 describe("reflection journal pieces (server-rendered markup)", () => {
   it("renders the header, reference card and editor status", () => {
     const header = html(createElement(JournalHeader, { onBack: noop, menu: null }));
-    expect(header).toContain("Verse Reflection &amp; Note Journal");
+    expect(header).toContain("Reflection Journal");
     expect(header).toContain("Go back");
     const card = html(
       createElement(ReferenceCard, {

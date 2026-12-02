@@ -1,0 +1,45 @@
+- generic [active] [ref=f7e1]:
+  - generic [ref=f7e2]:
+    - main [ref=f7e4]:
+      - generic [ref=f7e5]:
+        - heading "Saved" [level=1] [ref=f7e6]
+        - generic [ref=f7e7]:
+          - button "Search saved" [ref=f7e8]
+          - button "Sort and organize" [ref=f7e11]
+      - navigation "Saved sections" [ref=f7e16]:
+        - generic [ref=f7e17]:
+          - link "Verses" [ref=f7e18] [cursor=pointer]:
+            - /url: /saved?tab=verses
+          - link "Notes" [ref=f7e23] [cursor=pointer]:
+            - /url: /saved?tab=notes
+          - link "Highlights" [ref=f7e29] [cursor=pointer]:
+            - /url: /saved?tab=highlights
+      - generic [ref=f7e35]:
+        - generic [ref=f7e38]: Search saved verses, books, or topics...
+        - searchbox "Search saved verses, books, or topics..." [ref=f7e39]
+        - button "Voice search" [ref=f7e40]
+      - region "Saved verses" [ref=f7e43]:
+        - generic [ref=f7e44]:
+          - heading "All Saved Verses (0)" [level=2] [ref=f7e45]
+          - paragraph [ref=f7e46]: Newest first
+        - list "Loading saved verses" [ref=f7e47]:
+          - listitem [aria-hidden] [ref=f7e48]
+          - listitem [aria-hidden] [ref=f7e52]
+          - listitem [aria-hidden] [ref=f7e56]
+    - navigation [ref=f7e60]:
+      - list [ref=f7e61]:
+        - listitem [ref=f7e62]:
+          - link "Home" [ref=f7e63] [cursor=pointer]:
+            - /url: /
+        - listitem [ref=f7e67]:
+          - button "Read" [ref=f7e68]
+        - listitem [ref=f7e72]:
+          - link "Saved" [ref=f7e73] [cursor=pointer]:
+            - /url: /saved
+        - listitem [ref=f7e77]:
+          - link "History" [ref=f7e78] [cursor=pointer]:
+            - /url: /history
+        - listitem [ref=f7e82]:
+          - link "Settings" [ref=f7e83] [cursor=pointer]:
+            - /url: /settings
+  - region "Notifications alt+T"

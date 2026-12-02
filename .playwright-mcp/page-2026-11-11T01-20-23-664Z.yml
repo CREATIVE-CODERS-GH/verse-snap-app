@@ -1,0 +1,30 @@
+- generic:
+  - main [ref=e3]:
+    - generic [ref=e4]:
+      - generic [ref=e69]:
+        - heading "Search the Bible" [active] [level=1] [ref=e71]
+        - paragraph [ref=e72]: Find verses, topics and answers in seconds.
+      - region "Example search" [ref=e73]:
+        - generic [ref=e75]: peace
+        - list [ref=e83]:
+          - listitem [ref=e84]:
+            - generic [ref=e87]:
+              - generic [ref=e88]: John 14:27
+              - generic [ref=e89]: Peace I leave with you, my peace I give unto you…
+          - listitem [ref=e92]:
+            - generic [ref=e95]:
+              - generic [ref=e96]: Philippians 4:6–7
+              - generic [ref=e97]: Be careful for nothing; but in every thing by prayer…
+          - listitem [ref=e100]:
+            - generic [ref=e103]:
+              - generic [ref=e104]: Isaiah 26:3
+              - generic [ref=e105]: Thou wilt keep him in perfect peace…
+      - generic [ref=e108]:
+        - navigation "Onboarding progress" [ref=e110]:
+          - button "Go to screen 1 of 4" [ref=e111]
+          - button "Go to screen 2 of 4" [ref=e113]
+          - button "Go to screen 3 of 4" [ref=e115]
+          - button "Go to screen 4 of 4" [ref=e117]
+        - button "Continue" [ref=e119]
+        - button "Skip for now" [ref=e122]
+  - region "Notifications alt+T"

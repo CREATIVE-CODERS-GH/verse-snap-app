@@ -1,0 +1,75 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - banner [ref=e3]:
+      - generic [ref=e4]:
+        - generic [ref=e5]:
+          - button "Go back" [ref=e6]
+          - heading "Reflection Journal" [level=1] [ref=e9]
+        - button "More options" [ref=e11]
+    - main [ref=e13]:
+      - generic [ref=e14]:
+        - region "Scripture" [ref=e15]:
+          - generic [ref=e16]: John 3:99 (KJAV)
+          - blockquote [ref=e20]:
+            - status [ref=e22]:
+              - paragraph [ref=e27]: Finding your verse…
+              - paragraph [ref=e28]: This won't take long.
+          - link "View Context" [ref=e30] [cursor=pointer]:
+            - /url: /chapter/KJAV/john/3
+        - status [ref=e33]:
+          - generic [ref=e35]: New reflection · not saved yet
+        - region "Reflection" [ref=e36]:
+          - textbox "Reflection" [ref=e38]:
+            - /placeholder: Pour out your heart, observations, prayer requests, or personal action steps...
+        - region "Topics & Tags" [ref=e39]:
+          - generic [ref=e40]:
+            - heading "Topics & Tags" [level=2] [ref=e41]
+            - generic [ref=e42]: Selected (0)
+          - generic [ref=e43]:
+            - button "#Faith" [ref=e44]
+            - button "#Prayer" [ref=e46]
+            - button "#Gratitude" [ref=e48]
+            - button "#Surrender" [ref=e50]
+            - button "Add Tag" [ref=e52]
+        - region "Notebook and privacy" [ref=e56]:
+          - generic [ref=e57]:
+            - generic [ref=e58]: Notebook / Collection
+            - button "Notebook / Collection General Reflections" [ref=e59]:
+              - generic [ref=e64]:
+                - generic [ref=e65]: General Reflections
+                - generic [ref=e66]: Kept on this device
+          - generic [ref=e69]:
+            - generic [ref=e74]:
+              - generic [ref=e75]: Keep Note Private
+              - generic [ref=e76]: Only visible to you
+            - switch "Keep Note Private" [checked] [ref=e77]
+        - complementary [ref=e79]:
+          - toolbar "Note formatting" [ref=e80]:
+            - generic [ref=e81]:
+              - button "Bold text" [ref=e82]:
+                - generic [ref=e83]: B
+              - button "Italic text" [ref=e84]:
+                - generic [ref=e85]: I
+              - button "Bullet list" [ref=e86]
+              - button "Insert Scripture citation" [ref=e90]
+            - generic [ref=e93]:
+              - button "Voice dictation" [ref=e94]
+              - button "Save Note" [ref=e97]
+    - navigation [ref=e101]:
+      - list [ref=e102]:
+        - listitem [ref=e103]:
+          - link "Home" [ref=e104] [cursor=pointer]:
+            - /url: /
+        - listitem [ref=e108]:
+          - button "Read" [ref=e109]
+        - listitem [ref=e113]:
+          - link "Saved" [ref=e114] [cursor=pointer]:
+            - /url: /saved
+        - listitem [ref=e118]:
+          - link "History" [ref=e119] [cursor=pointer]:
+            - /url: /history
+        - listitem [ref=e123]:
+          - link "Settings" [ref=e124] [cursor=pointer]:
+            - /url: /settings
+    - status
+  - region "Notifications alt+T"

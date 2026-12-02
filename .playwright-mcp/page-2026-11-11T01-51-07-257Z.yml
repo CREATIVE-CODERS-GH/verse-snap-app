@@ -1,0 +1,7 @@
+- generic [active] [ref=f2e1]:
+  - generic [ref=f2e11]:
+    - heading "This link has expired" [level=1] [ref=f2e12]
+    - paragraph [ref=f2e13]: Password reset links work once and expire quickly. Request a new one from the sign-in page.
+    - link "Back to sign in" [ref=f2e14] [cursor=pointer]:
+      - /url: /auth
+  - region "Notifications alt+T"

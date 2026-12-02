@@ -1,0 +1,32 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - banner [ref=e3]:
+      - generic [ref=e4]:
+        - generic [ref=e5]:
+          - button "Go back" [ref=e6]
+          - heading "Reflection Journal" [level=1] [ref=e9]
+        - button "More options" [ref=e11]
+    - main [ref=e13]:
+      - generic [ref=e129]:
+        - heading "Verse not found" [level=2] [ref=e136]
+        - paragraph [ref=e137]: John 3:99 isn’t in this edition.
+        - link "Search Manually" [ref=e139] [cursor=pointer]:
+          - /url: /search
+    - navigation [ref=e101]:
+      - list [ref=e102]:
+        - listitem [ref=e103]:
+          - link "Home" [ref=e104] [cursor=pointer]:
+            - /url: /
+        - listitem [ref=e108]:
+          - button "Read" [ref=e109]
+        - listitem [ref=e113]:
+          - link "Saved" [ref=e114] [cursor=pointer]:
+            - /url: /saved
+        - listitem [ref=e118]:
+          - link "History" [ref=e119] [cursor=pointer]:
+            - /url: /history
+        - listitem [ref=e123]:
+          - link "Settings" [ref=e124] [cursor=pointer]:
+            - /url: /settings
+    - status
+  - region "Notifications alt+T"

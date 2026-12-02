@@ -1,0 +1,108 @@
+- generic [active] [ref=f22e1]:
+  - generic [ref=f22e2]:
+    - main [ref=f22e3]:
+      - generic [ref=f22e4]:
+        - generic [ref=f22e5]:
+          - search [ref=f22e6]:
+            - generic [ref=f22e7]:
+              - textbox "Search books" [ref=f22e10]:
+                - /placeholder: Search books (e.g. Genesis, Romans)...
+              - button "Search books by voice" [ref=f22e11]
+          - tablist "Testament" [ref=f22e14]:
+            - tab "Old Testament (39)" [ref=f22e15]
+            - tab "New Testament (27)" [selected] [ref=f22e16]
+          - group "Book categories" [ref=f22e17]:
+            - button "All" [ref=f22e18]
+            - button "Gospels & Acts" [pressed] [ref=f22e20]
+            - button "Pauline Epistles" [ref=f22e21]
+            - button "General Epistles" [ref=f22e22]
+            - button "Prophecy" [ref=f22e23]
+        - tabpanel "New Testament (27)" [ref=f22e24]:
+          - generic [ref=f22e25]:
+            - heading "Gospels & Acts" [level=2] [ref=f22e136]
+            - generic [ref=f22e29]: 5 Books
+          - generic [ref=f22e30]:
+            - button "Ma Matthew Gospel & Acts 28 Ch." [ref=f22e32]:
+              - generic [ref=f22e33]:
+                - generic [ref=f22e34]: Ma
+                - generic [ref=f22e35]:
+                  - generic [ref=f22e36]: Matthew
+                  - generic [ref=f22e37]: Gospel & Acts
+              - generic [ref=f22e38]: 28 Ch.
+            - button "Ma Mark Gospel & Acts 16 Ch." [ref=f22e43]:
+              - generic [ref=f22e44]:
+                - generic [ref=f22e45]: Ma
+                - generic [ref=f22e46]:
+                  - generic [ref=f22e47]: Mark
+                  - generic [ref=f22e48]: Gospel & Acts
+              - generic [ref=f22e49]: 16 Ch.
+            - button "Lu Luke Gospel & Acts 24 Ch." [ref=f22e54]:
+              - generic [ref=f22e55]:
+                - generic [ref=f22e56]: Lu
+                - generic [ref=f22e57]:
+                  - generic [ref=f22e58]: Luke
+                  - generic [ref=f22e59]: Gospel & Acts
+              - generic [ref=f22e60]: 24 Ch.
+            - region "John" [ref=f22e137]:
+              - generic [ref=f22e138]:
+                - generic [ref=f22e139]:
+                  - heading "John" [level=3] [ref=f22e140]
+                  - generic [ref=f22e141]: 21 Ch.
+                - button "Close John" [expanded] [ref=f22e142]
+              - generic [ref=f22e145]:
+                - generic [ref=f22e146]:
+                  - generic [ref=f22e147]: Select Chapter
+                  - generic [ref=f22e148]: Chapter 3 active
+                - group "John chapters" [ref=f22e149]:
+                  - button "John chapter 1" [ref=f22e150]: "1"
+                  - button "John chapter 2" [ref=f22e151]: "2"
+                  - button "John chapter 3" [pressed] [ref=f22e152]: "3"
+                  - button "John chapter 4" [ref=f22e153]: "4"
+                  - button "John chapter 5" [ref=f22e154]: "5"
+                  - button "John chapter 6" [ref=f22e155]: "6"
+                  - button "John chapter 7" [ref=f22e156]: "7"
+                  - button "John chapter 8" [ref=f22e157]: "8"
+                  - button "John chapter 9" [ref=f22e158]: "9"
+                  - button "John chapter 10" [ref=f22e159]: "10"
+                  - button "John chapter 11" [ref=f22e160]: "11"
+                  - button "John chapter 12" [ref=f22e161]: "12"
+                  - button "John chapter 13" [ref=f22e162]: "13"
+                  - button "John chapter 14" [ref=f22e163]: "14"
+                  - button "John chapter 15" [ref=f22e164]: "15"
+                  - button "John chapter 16" [ref=f22e165]: "16"
+                  - button "John chapter 17" [ref=f22e166]: "17"
+                  - button "John chapter 18" [ref=f22e167]: "18"
+                  - button "John chapter 19" [ref=f22e168]: "19"
+                  - button "John chapter 20" [ref=f22e169]: "20"
+                  - button "John chapter 21" [ref=f22e170]: "21"
+              - generic [ref=f22e171]: "Last read: John 3"
+            - button "Ac Acts Gospel & Acts 28 Ch." [ref=f22e76]:
+              - generic [ref=f22e77]:
+                - generic [ref=f22e78]: Ac
+                - generic [ref=f22e79]:
+                  - generic [ref=f22e80]: Acts
+                  - generic [ref=f22e81]: Gospel & Acts
+              - generic [ref=f22e82]: 28 Ch.
+    - 'link "Continue reading: John 3" [ref=f22e175] [cursor=pointer]':
+      - /url: /chapter/KJAV/john/3
+      - generic [ref=f22e102]:
+        - generic [ref=f22e103]: Continue reading
+        - generic [ref=f22e104]: John 3
+    - navigation [ref=f22e107]:
+      - list [ref=f22e108]:
+        - listitem [ref=f22e109]:
+          - link "Home" [ref=f22e110] [cursor=pointer]:
+            - /url: /
+        - listitem [ref=f22e114]:
+          - button "Read" [ref=f22e115]
+        - listitem [ref=f22e119]:
+          - link "Saved" [ref=f22e120] [cursor=pointer]:
+            - /url: /saved
+        - listitem [ref=f22e124]:
+          - link "History" [ref=f22e125] [cursor=pointer]:
+            - /url: /history
+        - listitem [ref=f22e129]:
+          - link "Settings" [ref=f22e130] [cursor=pointer]:
+            - /url: /settings
+    - status
+  - region "Notifications alt+T"

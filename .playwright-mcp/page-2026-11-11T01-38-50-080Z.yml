@@ -1,0 +1,27 @@
+- generic [active] [ref=f6e1]:
+  - generic [ref=f6e2]:
+    - main [ref=f6e4]:
+      - heading "History" [level=1] [ref=f6e6]
+      - list "Loading history" [ref=f6e7]:
+        - listitem [aria-hidden] [ref=f6e8]
+        - listitem [aria-hidden] [ref=f6e13]
+        - listitem [aria-hidden] [ref=f6e18]
+        - listitem [aria-hidden] [ref=f6e23]
+        - listitem [aria-hidden] [ref=f6e28]
+    - navigation [ref=f6e33]:
+      - list [ref=f6e34]:
+        - listitem [ref=f6e35]:
+          - link "Home" [ref=f6e36] [cursor=pointer]:
+            - /url: /
+        - listitem [ref=f6e40]:
+          - button "Read" [ref=f6e41]
+        - listitem [ref=f6e45]:
+          - link "Saved" [ref=f6e46] [cursor=pointer]:
+            - /url: /saved
+        - listitem [ref=f6e50]:
+          - link "History" [ref=f6e51] [cursor=pointer]:
+            - /url: /history
+        - listitem [ref=f6e55]:
+          - link "Settings" [ref=f6e56] [cursor=pointer]:
+            - /url: /settings
+  - region "Notifications alt+T"

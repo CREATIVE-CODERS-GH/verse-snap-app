@@ -1,0 +1,54 @@
+- generic [active] [ref=f8e1]:
+  - generic [ref=f8e2]:
+    - main [ref=f8e4]:
+      - heading "Settings" [level=1] [ref=f8e5]
+      - list [ref=f8e6]:
+        - listitem [ref=f8e7]:
+          - button "Bible translation KJAV" [ref=f8e8]:
+            - generic [ref=f8e12]: Bible translation
+            - generic [ref=f8e13]: KJAV
+        - listitem [ref=f8e16]:
+          - button "Text size Medium" [ref=f8e17]:
+            - generic [ref=f8e19]: AA
+            - generic [ref=f8e20]: Text size
+            - generic [ref=f8e21]: Medium
+        - listitem [ref=f8e24]:
+          - button "Appearance System" [ref=f8e25]:
+            - generic [ref=f8e32]: Appearance
+            - generic [ref=f8e33]: System
+        - listitem [ref=f8e36]:
+          - button "Voice & audio" [ref=f8e37]
+        - listitem [ref=f8e46]:
+          - button "Clear history" [ref=f8e47]
+        - listitem [ref=f8e54]:
+          - button "Clear cached data" [ref=f8e55]
+      - list [ref=f8e64]:
+        - listitem [ref=f8e65]:
+          - button "Account …" [ref=f8e66]:
+            - generic [ref=f8e70]: Account
+            - generic [ref=f8e71]: …
+        - listitem [ref=f8e74]:
+          - button "Privacy" [ref=f8e75]
+        - listitem [ref=f8e83]:
+          - button "Terms and conditions" [ref=f8e84]
+        - listitem [ref=f8e92]:
+          - button "About Verse Snap v1.0.0" [ref=f8e93]:
+            - generic [ref=f8e98]: About Verse Snap
+            - generic [ref=f8e99]: v1.0.0
+    - navigation [ref=f8e102]:
+      - list [ref=f8e103]:
+        - listitem [ref=f8e104]:
+          - link "Home" [ref=f8e105] [cursor=pointer]:
+            - /url: /
+        - listitem [ref=f8e109]:
+          - button "Read" [ref=f8e110]
+        - listitem [ref=f8e114]:
+          - link "Saved" [ref=f8e115] [cursor=pointer]:
+            - /url: /saved
+        - listitem [ref=f8e119]:
+          - link "History" [ref=f8e120] [cursor=pointer]:
+            - /url: /history
+        - listitem [ref=f8e124]:
+          - link "Settings" [ref=f8e125] [cursor=pointer]:
+            - /url: /settings
+  - region "Notifications alt+T"
