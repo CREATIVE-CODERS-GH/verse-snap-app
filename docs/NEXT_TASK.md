@@ -20,10 +20,24 @@
 - **Housekeeping:** `prod/pre-main-cutover-306bf67` backup tag was never created; skip unless wanted.
 
 ## Study Together S1 (prepared locally, awaiting owner review)
-Branch `feature/study-together-s1` (uncommitted). Open Study DB foundation is written and passes the isolated
+Branch `feature/study-together-s1` (committed and pushed). Open Study DB foundation is written and passes the isolated
 harness (`npm run test:db:study`, 171 checks) but is **not applied anywhere**. Details, risks and the proposed
 apply sequence: `docs/audit/STUDY_TOGETHER_S1.md`. Next: owner review, then a separate approval for
 `db push --dry-run` / apply. No Study UI exists yet (`STUDY_TOGETHER_ENABLED=false`).
+
+## YouVersion editions (NIV, AMP): merged to `main`
+NIV and AMP behind `VITE_YOUVERSION_TRANSLATIONS` (off by default; set in Vercel Preview for the branch and in
+Production). Design, limits and the open licence conditions: `docs/audit/YOUVERSION_YV1.md`. Preview plan:
+`docs/audit/YOUVERSION_PREVIEW_CHECKLIST.md`. Publisher answers for the Open items are still pending.
+
+## Discover Search: branch `feature/youversion-discover-search` (committed locally, not pushed)
+A YouVersion-powered mode on the Search screen beside Verse Snap search, behind `VITE_YOUVERSION_DISCOVER`
+(off by default). Design, verified endpoints, request volume, quota safeguards and blockers:
+`docs/audit/YOUVERSION_DISCOVER.md`; Stitch spec: `docs/design/DISCOVER_SEARCH_STITCH_SPEC.md`. Repeatable
+browser suite uses a local mock (`npm run test:e2e:youversion-discover`, no live traffic). **Blocker:** reader and
+Discover share one YouVersion key and quota (`429`, `Retry-After: 300` seen in testing): a separate Preview key and
+an agreed quota are needed before any Preview with real traffic or public use. Next: owner decision to push and
+set the Preview-only variables (see the doc).
 
 ## Done and live
 - Free Bible Search (WEB/ASV/BSB), Reflection Journal (1C), Reader improvements and Saved hubs (1D),
@@ -31,7 +45,7 @@ apply sequence: `docs/audit/STUDY_TOGETHER_S1.md`. Next: owner review, then a se
   owner-tested). Details in `docs/PROJECT_STATUS.md`.
 
 ## Pending follow-ups
-- (Done, uncommitted) QA pass fixes: Reflect blocks the editor for a missing verse with "Search Manually";
+- (Done on `feature/study-together-s1`) QA pass fixes: Reflect blocks the editor for a missing verse with "Search Manually";
   KJV `¶` stripped in `assembleVerseText`; shorter Compare/References/Reflection headers; Compare hides the
   empty "Greek Root Nuance" card; generic route loader says "Loading…"; `/reset-password` shows an
   expired-link state without a recovery session. Still open: Voice/Scan have no no-device state to verify on a
