@@ -1,9 +1,0 @@
-- generic [active] [ref=f19e1]:
-  - main [ref=f19e2]:
-    - generic [ref=f19e3]:
-      - paragraph [ref=f19e4]: "404"
-      - heading "Page not found" [level=1] [ref=f19e5]
-      - paragraph [ref=f19e6]: The page you’re looking for doesn’t exist or has been moved.
-      - link "Go home" [ref=f19e7] [cursor=pointer]:
-        - /url: /
-  - region "Notifications alt+T"

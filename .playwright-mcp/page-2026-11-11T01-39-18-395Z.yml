@@ -1,6 +1,0 @@
-- generic [active] [ref=f9e1]:
-  - main [ref=f9e2]:
-    - status [ref=f9e4]:
-      - paragraph [ref=f9e9]: Finding your verse…
-      - paragraph [ref=f9e10]: This won't take long.
-  - region "Notifications alt+T"
