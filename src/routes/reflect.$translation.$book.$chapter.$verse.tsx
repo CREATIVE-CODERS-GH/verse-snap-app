@@ -33,6 +33,7 @@ import {
   ErrorIllustration,
   LoadingState,
   PILL_OUTLINE,
+  PILL_PRIMARY,
   StateMessage,
 } from "@/components/search-states";
 import { MoreHorizIcon } from "@/components/stitch-icons";
@@ -684,6 +685,10 @@ function ReflectionPage() {
       : "Kept on this device";
   const networkProblem =
     verseQuery.error instanceof BibleServiceError && verseQuery.error.kind === "network";
+  // The edition answered and has no such verse (e.g. John 3:99): nothing to reflect on. A reflection
+  // already saved for the reference stays editable so it can still be changed or deleted.
+  const verseMissing = valid && verseQuery.isSuccess && !verse && !base;
+  const blocked = !valid || verseMissing;
 
   const status = !persisted
     ? editing
@@ -757,13 +762,20 @@ function ReflectionPage() {
 
       <main className="relative flex w-full flex-1 flex-col pt-[calc(4rem+env(safe-area-inset-top))]">
         <div className="mx-auto flex w-full max-w-xl flex-col gap-6 px-5 pb-[calc(4.75rem+env(safe-area-inset-bottom))] pt-2">
-          {!valid ? (
+          {blocked ? (
             <StateMessage
               illustration={<ErrorIllustration />}
               title="Verse not found"
               titleClassName={ERROR_TITLE_CLASS}
+              action={
+                <Link to="/search" className={`${PILL_PRIMARY} w-full`}>
+                  Search Manually
+                </Link>
+              }
             >
-              That Bible reference doesn&apos;t look right.
+              {valid
+                ? `${ref.bookName} ${chapter}:${verseNumber} isn’t in this edition.`
+                : "That Bible reference doesn’t look right."}
             </StateMessage>
           ) : (
             <ReferenceCard
@@ -804,9 +816,7 @@ function ReflectionPage() {
                   <>
                     Theme: {suggestions.theme} <span className="text-ch-outline">(sample)</span>
                   </>
-                ) : (
-                  "Theme suggestions aren’t available yet"
-                )
+                ) : null
               }
               contextLink={
                 <Link
@@ -824,86 +834,90 @@ function ReflectionPage() {
             />
           )}
 
-          <EditorStatus status={status} editing={editing || save.isPending} />
+          {blocked ? null : (
+            <>
+              <EditorStatus status={status} editing={editing || save.isPending} />
 
-          <section aria-label="Reflection" className={`${CARD} relative flex flex-col p-6`}>
-            <div className="relative flex min-h-[160px] flex-col">
-              <textarea
-                ref={bodyRef}
-                aria-label="Reflection"
-                value={body}
-                rows={5}
-                maxLength={20000}
-                onChange={(event) => {
-                  setBody(event.target.value);
+              <section aria-label="Reflection" className={`${CARD} relative flex flex-col p-6`}>
+                <div className="relative flex min-h-[160px] flex-col">
+                  <textarea
+                    ref={bodyRef}
+                    aria-label="Reflection"
+                    value={body}
+                    rows={5}
+                    maxLength={20000}
+                    onChange={(event) => {
+                      setBody(event.target.value);
+                      touch();
+                    }}
+                    placeholder="Pour out your heart, observations, prayer requests, or personal action steps..."
+                    className="min-h-[160px] w-full resize-none overflow-hidden bg-transparent text-base leading-relaxed text-ch-on-surface placeholder:text-ch-outline/60 selection:bg-brand-primary-soft focus:outline-none"
+                  />
+                </div>
+              </section>
+
+              <TagsSection
+                tags={allTags}
+                selected={selectedTags}
+                onToggle={toggleTag}
+                addControl={
+                  addingTag ? (
+                    <input
+                      ref={tagInputRef}
+                      value={tagInput}
+                      aria-label="New tag"
+                      placeholder="#NewTag"
+                      maxLength={30}
+                      onChange={(event) => setTagInput(event.target.value)}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter") {
+                          event.preventDefault();
+                          commitTag();
+                        } else if (event.key === "Escape") {
+                          event.preventDefault();
+                          setTagInput("");
+                          setAddingTag(false);
+                          window.requestAnimationFrame(() => addTagButtonRef.current?.focus());
+                        }
+                      }}
+                      onBlur={commitTag}
+                      className="w-32 rounded-full bg-ch-container px-3 py-1.5 text-[13px] font-medium leading-[18px] text-ch-on-surface placeholder:text-ch-outline/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-ch-primary"
+                    />
+                  ) : (
+                    <button
+                      ref={addTagButtonRef}
+                      type="button"
+                      onClick={() => setAddingTag(true)}
+                      className={ADD_TAG_CLASS}
+                    >
+                      <AddTagLabel />
+                    </button>
+                  )
+                }
+              />
+
+              <OrganizationCard
+                notebookName={notebookLabel}
+                notebookNote={notebookNote}
+                onOpenNotebooks={() => setNotebooksOpen(true)}
+                notebookButtonRef={notebookButtonRef}
+                isPrivate={isPrivate}
+                onTogglePrivate={() => {
+                  setIsPrivate((current) => !current);
                   touch();
                 }}
-                placeholder="Pour out your heart, observations, prayer requests, or personal action steps..."
-                className="min-h-[160px] w-full resize-none overflow-hidden bg-transparent text-base leading-relaxed text-ch-on-surface placeholder:text-ch-outline/60 selection:bg-brand-primary-soft focus:outline-none"
               />
-            </div>
-          </section>
 
-          <TagsSection
-            tags={allTags}
-            selected={selectedTags}
-            onToggle={toggleTag}
-            addControl={
-              addingTag ? (
-                <input
-                  ref={tagInputRef}
-                  value={tagInput}
-                  aria-label="New tag"
-                  placeholder="#NewTag"
-                  maxLength={30}
-                  onChange={(event) => setTagInput(event.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter") {
-                      event.preventDefault();
-                      commitTag();
-                    } else if (event.key === "Escape") {
-                      event.preventDefault();
-                      setTagInput("");
-                      setAddingTag(false);
-                      window.requestAnimationFrame(() => addTagButtonRef.current?.focus());
-                    }
-                  }}
-                  onBlur={commitTag}
-                  className="w-32 rounded-full bg-ch-container px-3 py-1.5 text-[13px] font-medium leading-[18px] text-ch-on-surface placeholder:text-ch-outline/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-ch-primary"
+              <aside className="sticky bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-40 w-full">
+                <FormatToolbar
+                  onFormat={format}
+                  dictating={dictation.state === "listening"}
+                  onDictate={dictation.toggle}
+                  onSave={saveNote}
                 />
-              ) : (
-                <button
-                  ref={addTagButtonRef}
-                  type="button"
-                  onClick={() => setAddingTag(true)}
-                  className={ADD_TAG_CLASS}
-                >
-                  <AddTagLabel />
-                </button>
-              )
-            }
-          />
-
-          <OrganizationCard
-            notebookName={notebookLabel}
-            notebookNote={notebookNote}
-            onOpenNotebooks={() => setNotebooksOpen(true)}
-            notebookButtonRef={notebookButtonRef}
-            isPrivate={isPrivate}
-            onTogglePrivate={() => {
-              setIsPrivate((current) => !current);
-              touch();
-            }}
-          />
-
-          <aside className="sticky bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-40 w-full">
-            <FormatToolbar
-              onFormat={format}
-              dictating={dictation.state === "listening"}
-              onDictate={dictation.toggle}
-              onSave={saveNote}
-            />
-          </aside>
+              </aside>
+            </>
+          )}
         </div>
       </main>
 

@@ -50,3 +50,6 @@ stitch-export/
 stitch-exports/
 design-exports/
 *.stitch.html
+
+# Playwright MCP browser-inspection output (snapshots, screenshots, console logs)
+.playwright-mcp/

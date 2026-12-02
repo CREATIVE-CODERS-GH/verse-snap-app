@@ -193,7 +193,7 @@ check(
 // ================= the Explorer =================
 await go(
   "/references/KJAV/romans/12/2",
-  "document.body.innerText.includes('Scriptural Cross References Explorer')",
+  "document.body.innerText.includes('Cross References')",
 );
 await waitFor(
   "document.querySelectorAll('article').length > 0 || /No cross-references/.test(document.body.innerText)",

@@ -38,6 +38,7 @@
     "test:db:history": "node scripts/db/history-migration-test.mjs",
     "test:db:highlights": "node scripts/db/highlights-migration-test.mjs",
     "test:db:journal": "node scripts/db/journal-migration-test.mjs",
+    "test:db:study": "node scripts/db/study-migration-test.mjs",
     "format": "prettier --write ."
   },
   "overrides": {

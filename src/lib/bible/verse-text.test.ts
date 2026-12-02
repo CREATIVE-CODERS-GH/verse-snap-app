@@ -18,6 +18,13 @@ function legacy(value: unknown): string {
 const legacyText = (content: unknown) => legacy(content).replace(/\s+/g, " ").trim();
 const poem = (text: string, line = 1) => ({ text, poem: line });
 
+describe("assembleVerseText: paragraph marks", () => {
+  it("drops a pilcrow without leaving extra spaces", () => {
+    expect(assembleVerseText(["¶ For God so loved the world"])).toBe("For God so loved the world");
+    expect(assembleVerseText(["He spoke.", "¶", "Then he left."])).toBe("He spoke. Then he left.");
+  });
+});
+
 describe("assembleVerseText: adjacent words", () => {
   it("separates pieces that are different words", () => {
     expect(assembleVerseText(["Friends", poem("We will be glad")])).toBe("Friends We will be glad");

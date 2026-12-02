@@ -19,6 +19,12 @@
   the Vercel Preview build is confirmed.
 - **Housekeeping:** `prod/pre-main-cutover-306bf67` backup tag was never created; skip unless wanted.
 
+## Study Together S1 (prepared locally, awaiting owner review)
+Branch `feature/study-together-s1` (committed and pushed). Open Study DB foundation is written and passes the isolated
+harness (`npm run test:db:study`, 171 checks) but is **not applied anywhere**. Details, risks and the proposed
+apply sequence: `docs/audit/STUDY_TOGETHER_S1.md`. Next: owner review, then a separate approval for
+`db push --dry-run` / apply. No Study UI exists yet (`STUDY_TOGETHER_ENABLED=false`).
+
 ## YouVersion editions (NIV, AMP): merged to `main`
 NIV and AMP behind `VITE_YOUVERSION_TRANSLATIONS` (off by default; set in Vercel Preview for the branch and in
 Production). Design, limits and the open licence conditions: `docs/audit/YOUVERSION_YV1.md`. Preview plan:
@@ -39,8 +45,11 @@ set the Preview-only variables (see the doc).
   owner-tested). Details in `docs/PROJECT_STATUS.md`.
 
 ## Pending follow-ups
-- Reflect screen (`reflect.$translation.$book.$chapter.$verse.tsx`): the invalid-reference state has no
-  recovery action; "Search Manually" should be primary.
+- (Done on `feature/study-together-s1`) QA pass fixes: Reflect blocks the editor for a missing verse with "Search Manually";
+  KJV `¶` stripped in `assembleVerseText`; shorter Compare/References/Reflection headers; Compare hides the
+  empty "Greek Root Nuance" card; generic route loader says "Loading…"; `/reset-password` shows an
+  expired-link state without a recovery session. Still open: Voice/Scan have no no-device state to verify on a
+  phone; scan backdrop image has a baked-in "Camera Unrecognized" dialog.
 - Phase B remaining: router calibration + evaluation on the existing index (recommended first), then KJAV
   indexing (needs the UK rights decision), credits line, Romans verse map.
 

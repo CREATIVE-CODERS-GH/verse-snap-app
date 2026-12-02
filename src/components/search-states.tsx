@@ -134,7 +134,7 @@ export const PreparingIllustration = () => (
 );
 
 /** Stitch "15 — Loading State": spinner, title, subtitle. */
-export function LoadingState() {
+export function LoadingState({ title = "Finding your verse…" }: { title?: string }) {
   return (
     <div
       className="flex flex-col items-center px-6 py-16 text-center"
@@ -152,7 +152,7 @@ export function LoadingState() {
           />
         </svg>
       </div>
-      <p className="mb-2 text-xl font-bold tracking-tight text-vs-text">Finding your verse…</p>
+      <p className="mb-2 text-xl font-bold tracking-tight text-vs-text">{title}</p>
       <p className="text-sm font-normal text-vs-text-secondary">This won't take long.</p>
     </div>
   );
@@ -259,10 +259,11 @@ function FullScreenFrame({ children }: { children: ReactNode }) {
 }
 
 /** Stitch "15 — Loading State" as a whole screen (page loading, slow first load). */
-export function FullScreenLoading() {
+export function FullScreenLoading({ title = "Loading…" }: { title?: string }) {
   return (
     <FullScreenFrame>
-      <LoadingState />
+      {/* Used for every route while it loads, so the copy must not talk about verses. */}
+      <LoadingState title={title} />
     </FullScreenFrame>
   );
 }
