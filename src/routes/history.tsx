@@ -1,8 +1,9 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell";
+import { ScreenHeader } from "@/components/screen-header";
 import { ChevronRightIcon, ClockIcon } from "@/components/stitch-icons";
 import {
   AlertDialog,
@@ -106,6 +107,8 @@ function HistoryPage() {
   }, []);
   const { user, loading } = useAuth();
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const router = useRouter();
 
   const { data, isLoading } = useQuery({
     queryKey: ["history", user?.id],
@@ -125,11 +128,51 @@ function HistoryPage() {
   const busy = loading || isLoading;
   const groups = groupByDay(data ?? []);
 
+  // History opens from Profile (and from Home's "See all"): Back returns there, or to Profile when opened directly.
+  const goBack = () => {
+    if (router.history.canGoBack()) router.history.back();
+    else navigate({ to: "/settings", replace: true });
+  };
+
+  const clearAction =
+    data && data.length > 0 ? (
+      <AlertDialog>
+        <AlertDialogTrigger className="rounded-md px-1 text-sm font-medium text-brand-text-muted transition-colors hover:text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-focus">
+          Clear
+        </AlertDialogTrigger>
+        <AlertDialogContent className="max-w-[22rem] rounded-2xl border-brand-border bg-brand-surface font-stitch text-brand-text">
+          <AlertDialogHeader className="text-left">
+            <AlertDialogTitle className="font-display text-lg">Clear history?</AlertDialogTitle>
+            <AlertDialogDescription className="text-brand-text-muted">
+              This removes every verse from your history. Saved verses are not affected.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="rounded-full">Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => clear.mutate()}
+              className="rounded-full bg-brand-danger text-brand-on-danger hover:bg-brand-danger/90"
+            >
+              Clear history
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    ) : null;
+
+  const header = (
+    <ScreenHeader
+      title="History"
+      onBack={goBack}
+      backLabel="Back to Profile"
+      action={clearAction}
+    />
+  );
+
   if (!busy && groups.length === 0) {
     return (
-      <AppShell variant="stitch">
+      <AppShell variant="stitch" header={header}>
         <main className="flex flex-1 flex-col items-center justify-center px-2 pb-10 text-center">
-          <h1 className="sr-only">History</h1>
           <ClockIcon className="mb-6 h-14 w-14 text-brand-text" strokeWidth={1.6} aria-hidden />
           <h2 className="font-display text-[26px] font-bold leading-tight tracking-tight text-brand-text">
             No recent verses
@@ -149,38 +192,8 @@ function HistoryPage() {
   }
 
   return (
-    <AppShell variant="stitch">
-      <main className="flex flex-1 flex-col">
-        <header className="flex items-baseline justify-between pb-2 pt-6">
-          <h1 className="text-3xl font-bold tracking-tight text-brand-text">History</h1>
-          {data && data.length > 0 ? (
-            <AlertDialog>
-              <AlertDialogTrigger className="rounded-md px-1 text-sm font-medium text-brand-text-muted transition-colors hover:text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-focus">
-                Clear
-              </AlertDialogTrigger>
-              <AlertDialogContent className="max-w-[22rem] rounded-2xl border-brand-border bg-brand-surface font-stitch text-brand-text">
-                <AlertDialogHeader className="text-left">
-                  <AlertDialogTitle className="font-display text-lg">
-                    Clear history?
-                  </AlertDialogTitle>
-                  <AlertDialogDescription className="text-brand-text-muted">
-                    This removes every verse from your history. Saved verses are not affected.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel className="rounded-full">Cancel</AlertDialogCancel>
-                  <AlertDialogAction
-                    onClick={() => clear.mutate()}
-                    className="rounded-full bg-brand-danger text-brand-on-danger hover:bg-brand-danger/90"
-                  >
-                    Clear history
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
-          ) : null}
-        </header>
-
+    <AppShell variant="stitch" header={header}>
+      <main className="flex flex-1 flex-col pt-2">
         {busy ? (
           <ul aria-label="Loading history" className="mt-4 divide-y divide-brand-border">
             {[0, 1, 2, 3, 4].map((item) => (

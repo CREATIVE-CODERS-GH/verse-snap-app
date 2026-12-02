@@ -241,7 +241,7 @@ const waitToast = (pattern) =>
   );
 
 await viewport(390, 844);
-await go("/settings", "document.body.innerText.includes('Settings')");
+await go("/settings", "document.body.innerText.includes('Profile')");
 await ev("localStorage.clear(); sessionStorage.clear(); true");
 
 // ---------- 1. Signed out: guest data stays local and no prompt ----------
@@ -470,7 +470,7 @@ check(
 );
 
 // ---------- 9. Sign-out isolation ----------
-await go("/settings", "document.body.innerText.includes('Settings')");
+await go("/settings", "document.body.innerText.includes('Profile')");
 await clickText(/@example\.test/, "main");
 await waitFor(
   "[...document.querySelectorAll('button')].some((x) => x.innerText.trim() === 'Sign out')",

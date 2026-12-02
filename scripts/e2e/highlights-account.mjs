@@ -73,7 +73,7 @@ const guest = (verse, color) => ({
 const highlightWrites = () => server.writes.filter((w) => w.table === "highlights");
 
 await viewport(390, 844);
-await go("/settings", "document.body.innerText.includes('Settings')");
+await go("/settings", "document.body.innerText.includes('Profile')");
 await ev("localStorage.clear(); sessionStorage.clear(); true");
 
 // The account already has two highlights; the device (as a guest) has two, one on the same verse.
@@ -184,7 +184,7 @@ check(
 );
 
 // ---------- sign out ----------
-await go("/settings", "document.body.innerText.includes('Settings')");
+await go("/settings", "document.body.innerText.includes('Profile')");
 await clickText(/@example\.test/, "main");
 await waitFor(
   "[...document.querySelectorAll('button')].some((x) => x.innerText.trim() === 'Sign out')",

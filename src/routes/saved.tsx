@@ -121,6 +121,16 @@ function SavedPage() {
   const [colour, setColour] = useState("all");
   const [tag, setTag] = useState("all");
   const searchRef = useRef<HTMLInputElement | null>(null);
+  // The search bar stays hidden until the search icon is tapped; tapping it again hides the bar and clears
+  // the search, so the list is never filtered by a search nobody can see.
+  const [searchOpen, setSearchOpen] = useState(false);
+  useEffect(() => {
+    if (searchOpen) searchRef.current?.focus();
+  }, [searchOpen]);
+  const toggleSearch = () => {
+    if (searchOpen) setQuery("");
+    setSearchOpen((open) => !open);
+  };
   const owner = user?.id ?? "guest";
   const journalOn = journal.persists(user?.id);
   const highlightsOn = highlights.persists(user?.id);
@@ -275,11 +285,10 @@ function SavedPage() {
             <div className="-mr-2 flex items-center gap-2">
               <button
                 type="button"
-                aria-label="Search saved"
-                onClick={() => {
-                  searchRef.current?.scrollIntoView({ block: "nearest" });
-                  searchRef.current?.focus();
-                }}
+                aria-label={searchOpen ? "Close search" : "Search saved"}
+                aria-expanded={searchOpen}
+                aria-controls={searchOpen ? "saved-search" : undefined}
+                onClick={toggleSearch}
                 className={ICON_BUTTON}
               >
                 <SearchIcon className="h-[22px] w-[22px]" strokeWidth={2} />
@@ -362,12 +371,14 @@ function SavedPage() {
             }}
           />
 
-          <SavedSearchBar
-            value={query}
-            onChange={setQuery}
-            placeholder={SEARCH_PLACEHOLDERS[tab]}
-            inputRef={searchRef}
-          />
+          {searchOpen ? (
+            <SavedSearchBar
+              value={query}
+              onChange={setQuery}
+              placeholder={SEARCH_PLACEHOLDERS[tab]}
+              inputRef={searchRef}
+            />
+          ) : null}
 
           {isEditing ? (
             <div className="mb-1 flex items-center justify-between rounded-xl bg-brand-surface-muted px-3 py-2 text-[13px] text-brand-text-muted">

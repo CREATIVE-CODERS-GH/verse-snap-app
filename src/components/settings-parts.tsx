@@ -54,13 +54,13 @@ export function SettingsRow({
   );
 }
 
-/** Back button and centred title for a settings sub-screen. */
+/** Back button and centred title for a screen opened from Profile. */
 export function SubScreenHeader({ title, onBack }: { title: string; onBack: () => void }) {
   return (
     <header className="sticky top-0 z-20 -mx-6 flex items-center bg-brand-canvas/90 px-6 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] backdrop-blur-md">
       <button
         type="button"
-        aria-label="Back to Settings"
+        aria-label="Back to Profile"
         onClick={onBack}
         className="relative z-10 -ml-2 flex h-10 w-10 items-center justify-center rounded-full text-brand-text transition-opacity hover:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-focus"
       >

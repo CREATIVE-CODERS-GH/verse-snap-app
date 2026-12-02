@@ -77,7 +77,7 @@ const guestReflection = (id, verse, notebookId) => ({
 });
 
 await viewport(390, 844);
-await go("/settings", "document.body.innerText.includes('Settings')");
+await go("/settings", "document.body.innerText.includes('Profile')");
 await ev("localStorage.clear(); sessionStorage.clear(); true");
 
 // The account already has General and a note on John 3:16; the device has two notes and a notebook.

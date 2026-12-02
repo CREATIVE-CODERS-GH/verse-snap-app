@@ -30,14 +30,22 @@ NIV and AMP behind `VITE_YOUVERSION_TRANSLATIONS` (off by default; set in Vercel
 Production). Design, limits and the open licence conditions: `docs/audit/YOUVERSION_YV1.md`. Preview plan:
 `docs/audit/YOUVERSION_PREVIEW_CHECKLIST.md`. Publisher answers for the Open items are still pending.
 
-## Discover Search: branch `feature/youversion-discover-search` (committed locally, not pushed)
-A YouVersion-powered mode on the Search screen beside Verse Snap search, behind `VITE_YOUVERSION_DISCOVER`
-(off by default). Design, verified endpoints, request volume, quota safeguards and blockers:
-`docs/audit/YOUVERSION_DISCOVER.md`; Stitch spec: `docs/design/DISCOVER_SEARCH_STITCH_SPEC.md`. Repeatable
-browser suite uses a local mock (`npm run test:e2e:youversion-discover`, no live traffic). **Blocker:** reader and
-Discover share one YouVersion key and quota (`429`, `Retry-After: 300` seen in testing): a separate Preview key and
-an agreed quota are needed before any Preview with real traffic or public use. Next: owner decision to push and
-set the Preview-only variables (see the doc).
+## One search + Profile tab: branch `feature/one-search-profile-tab` (from `main`, not committed)
+Owner-approved (see `docs/DECISIONS.md`, 2026-12-02): one unlabelled search powered by YouVersion with references
+opened directly and a quiet fallback to Verse Snap search; tabs Home · Bible · Saved · Profile, History inside
+Profile; search looks in every YouVersion edition (no NIV/AMP picker); Saved search bar hidden until the search
+icon is tapped. Verified: tsc, unit tests, lint (changed files), build + bundle check, e2e `youversion-discover` (mock,
+60/60), `discover-off`, `mobile-smoke`, `saved-history`, `saved-hubs`, `journal`. Not updated: the manual-only
+`youversion-discover-live.mjs` still expects the old mode switch. Next: owner review, then commit/push on request.
+**Before Production:** Discover blockers below still apply (separate YouVersion key + agreed quota; terms incl.
+whether a "powered by YouVersion" credit is required), and the fallback is only as good as Verse Snap word search
+(shows "being prepared" wherever its index is off).
+
+## Discover Search: merged to `main` (PR #15 merge, behind `VITE_YOUVERSION_DISCOVER`)
+Design, verified endpoints, request volume, quota safeguards and blockers: `docs/audit/YOUVERSION_DISCOVER.md`;
+Stitch spec: `docs/design/DISCOVER_SEARCH_STITCH_SPEC.md`. Mock browser suite: `npm run test:e2e:youversion-discover`.
+**Blocker:** reader and Discover share one YouVersion key and quota (`429`, `Retry-After: 300` seen in testing): a
+separate Preview key and an agreed quota are needed before Preview with real traffic or public use.
 
 ## Done and live
 - Free Bible Search (WEB/ASV/BSB), Reflection Journal (1C), Reader improvements and Saved hubs (1D),

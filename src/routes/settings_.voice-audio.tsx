@@ -204,7 +204,7 @@ function VoiceAudioPage() {
         <div className="flex h-14 items-center justify-between px-4">
           <button
             type="button"
-            aria-label="Back to Settings"
+            aria-label="Back to Profile"
             onClick={() => navigate({ to: "/settings" })}
             className={cn(
               "flex h-10 w-10 items-center justify-center rounded-full text-brand-text transition-all hover:bg-brand-surface-muted active:scale-95",

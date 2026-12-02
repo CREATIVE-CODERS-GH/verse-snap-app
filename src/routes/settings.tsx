@@ -6,7 +6,7 @@ import { AppShell } from "@/components/app-shell";
 import { SheetFrame } from "@/components/chapter-sheets";
 import { ChoiceSheet } from "@/components/reflection-parts";
 import { CrossRefAttribution } from "@/components/cross-reference-parts";
-import { SettingsRow } from "@/components/settings-parts";
+import { SectionLabel, SettingsRow } from "@/components/settings-parts";
 import {
   BookOpenIcon,
   ClockIcon,
@@ -37,20 +37,24 @@ import { usePreferences, type Theme } from "@/lib/preferences";
 import { supabase } from "@/integrations/supabase/client";
 
 /*
- * Settings — Stitch "11 Settings": one list of rows. Text Size and Voice & Audio open their own
- * screens (Stitch 17 and 18); translation and appearance open sheets; the destructive rows ask first.
+ * Profile (the Profile tab; the address stays /settings so existing links keep working): the account and
+ * History first, then the settings rows from Stitch "11 Settings". Text Size and Voice & Audio open their
+ * own screens (Stitch 17 and 18); translation and appearance open sheets; the destructive rows ask first.
  */
 
 export const Route = createFileRoute("/settings")({
   head: () => ({
     meta: [
-      { title: "Settings — Verse Snap" },
+      { title: "Profile — Verse Snap" },
       {
         name: "description",
-        content: "Choose your translation, text size, theme and account options.",
+        content: "Your account, history, translation, text size and theme.",
       },
-      { property: "og:title", content: "Settings — Verse Snap" },
-      { property: "og:description", content: "Translation, text size, theme and account options." },
+      { property: "og:title", content: "Profile — Verse Snap" },
+      {
+        property: "og:description",
+        content: "Account, history, translation, text size and theme.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -125,7 +129,23 @@ function SettingsPage() {
   return (
     <AppShell variant="stitch">
       <main className="flex flex-1 flex-col">
-        <h1 className="pb-3 pt-6 text-3xl font-bold tracking-tight text-brand-text">Settings</h1>
+        <h1 className="pb-3 pt-6 text-3xl font-bold tracking-tight text-brand-text">Profile</h1>
+
+        <ul>
+          <SettingsRow
+            icon={<PersonIcon className="h-5 w-5" />}
+            label="Account"
+            value={accountValue}
+            onClick={() => (user ? setInfo("account") : navigate({ to: "/auth" }))}
+          />
+          <SettingsRow
+            icon={<ClockIcon className="h-5 w-5" />}
+            label="History"
+            onClick={() => navigate({ to: "/history" })}
+          />
+        </ul>
+
+        <SectionLabel>Settings</SectionLabel>
 
         <ul>
           <SettingsRow
@@ -166,12 +186,6 @@ function SettingsPage() {
         <div className="my-3 h-px bg-brand-border" />
 
         <ul>
-          <SettingsRow
-            icon={<PersonIcon className="h-5 w-5" />}
-            label="Account"
-            value={accountValue}
-            onClick={() => (user ? setInfo("account") : navigate({ to: "/auth" }))}
-          />
           <SettingsRow
             icon={<ShieldIcon className="h-5 w-5" />}
             label="Privacy"

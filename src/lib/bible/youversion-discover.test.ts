@@ -629,6 +629,111 @@ describe("Discover client helpers", () => {
     expect(versesInfiniteOptions(run as never, "AMP", "love").queryKey[0]).toBe("discover");
   });
 
+  describe("searching every edition at once", () => {
+    const passage = (id: string) => ({
+      id,
+      bookId: "john",
+      bookName: "John",
+      chapter: 3,
+      verse: 16,
+    });
+    type Call = { translation: string; pageToken?: string };
+    /** A fake server: each edition answers from `pages[edition][token ?? "first"]`, or fails. */
+    function fakeRun(
+      pages: Record<string, Record<string, { ids: string[]; next: string | null } | "fail">>,
+    ) {
+      const calls: Call[] = [];
+      const run = vi.fn(async ({ data }: { data: Call & { op: string } }) => {
+        calls.push({
+          translation: data.translation,
+          ...(data.pageToken ? { pageToken: data.pageToken } : {}),
+        });
+        const page = pages[data.translation]?.[data.pageToken ?? "first"];
+        if (!page || page === "fail") {
+          return { ok: false as const, kind: "denied" as const, message: "m" };
+        }
+        return {
+          ok: true as const,
+          data: {
+            passages: page.ids.map(passage),
+            nextPageToken: page.next,
+            didYouMean: data.translation === "AMP" ? ["grace"] : [],
+            searchInsteadFor: null,
+          },
+        };
+      });
+      return { run, calls };
+    }
+    async function firstAndNext(run: unknown, editions: string[]) {
+      const { allEditionsVersesOptions } = await import("./youversion-discover");
+      const options = allEditionsVersesOptions(run as never, editions, "love");
+      const fetchPage = options.queryFn as unknown as (ctx: {
+        pageParam: unknown;
+        signal: AbortSignal;
+      }) => Promise<{ passages: { id: string }[]; didYouMean: string[] }>;
+      const signal = new AbortController().signal;
+      const first = await fetchPage({ pageParam: options.initialPageParam, signal });
+      const nextParam = (options.getNextPageParam as (last: unknown) => unknown)(first);
+      return { options, fetchPage, signal, first, nextParam };
+    }
+
+    it("asks every edition, alternates their results by rank and shows each verse once", async () => {
+      const { run, calls } = fakeRun({
+        NIV: { first: { ids: ["A", "B", "C"], next: null } },
+        AMP: { first: { ids: ["B", "D"], next: null } },
+      });
+      const { first, nextParam } = await firstAndNext(run, ["NIV", "AMP"]);
+      expect(calls.map((c) => c.translation).sort()).toEqual(["AMP", "NIV"]);
+      expect(first.passages.map((p) => p.id)).toEqual(["A", "B", "D", "C"]);
+      expect(first.didYouMean).toEqual(["grace"]);
+      expect(nextParam).toBeUndefined();
+    });
+
+    it("pages each edition with its own token and stops asking an edition once it runs out", async () => {
+      const { run, calls } = fakeRun({
+        NIV: { first: { ids: ["A"], next: "n1" }, n1: { ids: ["C"], next: null } },
+        AMP: { first: { ids: ["B"], next: null } },
+      });
+      const { fetchPage, signal, nextParam } = await firstAndNext(run, ["NIV", "AMP"]);
+      expect(nextParam).toEqual({ NIV: "n1", AMP: null });
+      calls.length = 0;
+      const second = await fetchPage({ pageParam: nextParam, signal });
+      expect(calls).toEqual([{ translation: "NIV", pageToken: "n1" }]);
+      expect(second.passages.map((p) => p.id)).toEqual(["C"]);
+    });
+
+    it("shows what one edition found when the other fails", async () => {
+      const { run } = fakeRun({ NIV: { first: { ids: ["A"], next: "n1" } }, AMP: {} });
+      const { first, nextParam } = await firstAndNext(run, ["NIV", "AMP"]);
+      expect(first.passages.map((p) => p.id)).toEqual(["A"]);
+      expect(nextParam).toEqual({ NIV: "n1", AMP: null });
+    });
+
+    it("fails only when every edition fails, with the first edition's typed error", async () => {
+      const { allEditionsVersesOptions } = await import("./youversion-discover");
+      const { run } = fakeRun({ NIV: {}, AMP: {} });
+      const options = allEditionsVersesOptions(run as never, ["NIV", "AMP"], "love");
+      await expect(
+        (
+          options.queryFn as unknown as (ctx: {
+            pageParam: unknown;
+            signal: AbortSignal;
+          }) => Promise<unknown>
+        )({ pageParam: options.initialPageParam, signal: new AbortController().signal }),
+      ).rejects.toMatchObject({ kind: "denied" });
+    });
+
+    it("keys the reference list as non-Scripture, per edition set and query", async () => {
+      const { allEditionsVersesOptions } = await import("./youversion-discover");
+      expect(allEditionsVersesOptions(vi.fn() as never, ["NIV", "AMP"], "love").queryKey).toEqual([
+        "discover",
+        "verses-all",
+        "NIV,AMP",
+        "love",
+      ]);
+    });
+  });
+
   it("describes each failure, including offline, without technical wording", async () => {
     const { describeDiscoverError, DiscoverError } = await import("./youversion-discover");
     const describe = (error: unknown, online = true) =>
@@ -673,7 +778,6 @@ describe("Discover keeps licensed content off the device and the key off the bro
   const read = (path: string) => readFileSync(join(root, path), "utf8");
   const clientFiles = [
     "src/components/discover-search.tsx",
-    "src/components/search-mode-switch.tsx",
     "src/lib/bible/youversion-discover.ts",
     "src/lib/bible/youversion-discover-protocol.ts",
     "src/lib/bible/youversion-discover-refs.ts",

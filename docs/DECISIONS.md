@@ -47,3 +47,19 @@ Short records of choices worth not re-litigating. Newest last. Longer write-ups:
   only through functions (15-minute edit, tombstones, one-level replies); join failures are counted persistently;
   reports are invisible to hosts, 90-day post-resolution retention is provisional pending owner/legal review.
   Nothing applied to Supabase yet. See `docs/audit/STUDY_TOGETHER_S1.md`.
+- **One search, no labels (2026-12-02, owner):** with `VITE_YOUVERSION_DISCOVER` on, `/search` is a single
+  unlabelled search: references (typed, from the URL, or a chip) open the reader directly and never reach
+  YouVersion; words and topics go to YouVersion search; any YouVersion failure (offline, 429, refused, off on the
+  server) quietly falls back to Verse Snap's own search for that query. Verse Snap search is kept (it is the
+  fallback, and the only search when the flag is off). The mode switch and `?mode=` are gone; the "powered by
+  YouVersion" footer was removed, while publisher notices and image credit lines stay (licence).
+- **Tab bar (2026-12-02, owner):** Home · Bible · Saved · Profile. History moved into Profile (reachable signed
+  out); Profile is the former Settings screen (address stays `/settings`): account and History first, then settings.
+- **Search every version, no picker (2026-12-02, owner):** the NIV/AMP chips are gone; each search asks every
+  YouVersion edition (one verses request each per page, in parallel), interleaves by rank and lists each verse
+  once, shown/opened in the reader's translation if it is a YouVersion edition, else NIV. One edition failing still
+  shows the other's results. Topics and image ids come from AMP (NIV forbids verse images), with AMP's notice
+  under the images. Costs one extra verses request per page. Verse Snap's own editions (WEB/ASV/BSB) are not
+  mixed in. `?t=` is dropped from search URLs.
+- **Saved search bar hidden until asked (2026-12-02, owner):** the header search icon shows the bar in its usual
+  place (focused); tapping it again hides the bar and clears the search.

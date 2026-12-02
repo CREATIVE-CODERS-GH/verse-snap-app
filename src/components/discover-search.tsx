@@ -6,7 +6,6 @@ import { AppShell } from "@/components/app-shell";
 import { PublisherNotice } from "@/components/publisher-notice";
 import { ScreenHeader } from "@/components/screen-header";
 import { SearchField } from "@/components/search-field";
-import { SearchModeSwitch } from "@/components/search-mode-switch";
 import {
   ERROR_TITLE_CLASS,
   ErrorIllustration,
@@ -19,6 +18,7 @@ import {
 } from "@/components/search-states";
 import { canExportImage, YOUVERSION_EDITIONS } from "@/lib/bible/translations";
 import {
+  allEditionsVersesOptions,
   describeDiscoverError,
   imagesOptions,
   overviewOptions,
@@ -27,12 +27,13 @@ import {
   resolveDiscoverTranslation,
   suggestOptions,
   trendingOptions,
-  versesInfiniteOptions,
   type DiscoverRunner,
 } from "@/lib/bible/youversion-discover";
 import { discoverSearch } from "@/lib/bible/youversion-discover.functions";
 import { DISCOVER_IMAGES_PER_PAGE } from "@/lib/bible/youversion-discover-protocol";
 import type { DiscoverPassage } from "@/lib/bible/youversion-discover-refs";
+import { decideSubmit, type SubmitAction } from "@/lib/bible/search-interaction";
+import { bibleService } from "@/lib/bible/service";
 import { usePreferences } from "@/lib/preferences";
 import { useDebouncedValue } from "@/lib/use-debounced-value";
 import { useInView } from "@/lib/use-in-view";
@@ -56,13 +57,32 @@ function chunk<T>(items: readonly T[], size: number): T[][] {
   return groups;
 }
 
-/** The Search screen in Discover mode: the switch, the translation chips and the YouVersion search. */
-export function DiscoverSearchPage() {
-  const { q, t } = searchRoute.useSearch();
+type Reference = Extract<SubmitAction, { kind: "open_reference" }>["reference"];
+
+/** Every edition YouVersion search covers: each search looks in all of them (no edition picker). */
+const SEARCH_EDITIONS: readonly string[] = YOUVERSION_EDITIONS.map((edition) => edition.code);
+/**
+ * Topics and verse-image ids come from one call, in the first edition whose terms allow verse images (AMP;
+ * NIV's do not), else the first edition.
+ */
+const OVERVIEW_EDITION =
+  YOUVERSION_EDITIONS.find((edition) => canExportImage(edition.code))?.code ??
+  SEARCH_EDITIONS[0] ??
+  "NIV";
+
+/**
+ * The Search screen (one search, no labels, no edition picker): words and topics are searched in every
+ * YouVersion edition at once, and results show in the person's own translation when it is one of them
+ * (else the first edition). References such as John 3:16 never go to YouVersion: they open the reader directly in the person's own
+ * translation, as Verse Snap search always did. When YouVersion can't answer a search, `onUnavailable`
+ * hands that search to Verse Snap's own search.
+ */
+export function DiscoverSearchPage({ onUnavailable }: { onUnavailable?: (query: string) => void }) {
+  const { q } = searchRoute.useSearch();
   const navigate = useNavigate();
   const router = useRouter();
-  const { translation: preferred } = usePreferences();
-  const translation = resolveDiscoverTranslation(t, preferred);
+  const { translation: preferred, ready } = usePreferences();
+  const translation = resolveDiscoverTranslation(undefined, preferred);
   const submitted = q ?? "";
 
   const goBack = () => {
@@ -70,29 +90,58 @@ export function DiscoverSearchPage() {
     else navigate({ to: "/", replace: true });
   };
 
+  const openReference = (reference: Reference, options?: { replace?: boolean }) => {
+    const replace = options?.replace ? { replace: true } : {};
+    const edition = reference.translation ?? preferred;
+    if (reference.verse === undefined) {
+      navigate({
+        to: "/chapter/$translation/$book/$chapter",
+        params: {
+          translation: edition,
+          book: reference.bookId,
+          chapter: String(reference.chapter),
+        },
+        ...replace,
+      });
+      return;
+    }
+    navigate({
+      to: "/verse/$translation/$book/$chapter/$verse",
+      params: {
+        translation: edition,
+        book: reference.bookId,
+        chapter: String(reference.chapter),
+        verse: String(reference.verse),
+      },
+      ...replace,
+    });
+  };
+
+  // A reference that arrives in the URL (the Home search bar before the page has loaded, a shared link)
+  // opens once preferences are ready, replacing this entry so Back does not return to it.
+  const urlAction = useMemo(() => decideSubmit(submitted), [submitted]);
+  const urlReference = urlAction.kind === "open_reference" ? urlAction.reference : null;
+  useEffect(() => {
+    if (urlReference && ready) openReference(urlReference, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once per URL reference, after preferences load
+  }, [urlReference, ready]);
+
   return (
     <AppShell variant="stitch" hideNav header={<ScreenHeader title="Search" onBack={goBack} />}>
-      <div className="pt-5">
-        <SearchModeSwitch mode="discover" />
-      </div>
-      <DiscoverSearch
-        submitted={submitted}
-        translation={translation}
-        onSubmit={(text) =>
-          navigate({
-            to: "/search",
-            search: { mode: "discover", q: text, t: translation },
-            replace: true,
-          })
-        }
-        onTranslation={(code) =>
-          navigate({
-            to: "/search",
-            search: { mode: "discover", ...(submitted ? { q: submitted } : {}), t: code },
-            replace: true,
-          })
-        }
-      />
+      {urlReference ? (
+        <div className="pt-10">
+          <LoadingState />
+        </div>
+      ) : (
+        <DiscoverSearch
+          submitted={submitted}
+          translation={translation}
+          readerTranslation={preferred}
+          onSubmit={(text) => navigate({ to: "/search", search: { q: text }, replace: true })}
+          onOpenReference={openReference}
+          {...(onUnavailable ? { onUnavailable } : {})}
+        />
+      )}
     </AppShell>
   );
 }
@@ -100,30 +149,54 @@ export function DiscoverSearchPage() {
 interface DiscoverSearchProps {
   /** The query the URL holds: the one whose results are shown. */
   submitted: string;
+  /** The YouVersion edition results are shown and opened in (every edition is searched). */
   translation: string;
+  /** The person's own reading translation, used when a reference is opened. */
+  readerTranslation: string;
   onSubmit: (query: string) => void;
-  onTranslation: (code: string) => void;
+  onOpenReference: (reference: Reference) => void;
+  /** Called when YouVersion can't answer the submitted search, so another search can take over. */
+  onUnavailable?: (query: string) => void;
 }
 
 export function DiscoverSearch({
   submitted,
   translation,
+  readerTranslation,
   onSubmit,
-  onTranslation,
+  onOpenReference,
+  onUnavailable,
 }: DiscoverSearchProps) {
   const run = useServerFn(discoverSearch) as unknown as DiscoverRunner;
   const [input, setInput] = useState(submitted);
   useEffect(() => setInput(submitted), [submitted]);
   const trimmed = input.trim();
   const debounced = useDebouncedValue(trimmed, SUGGEST_DEBOUNCE_MS);
+  // A reference being typed is offered as a direct link and never sent to YouVersion for suggestions.
+  const typedReference = useMemo(
+    () => (trimmed ? bibleService.parseReference(trimmed) : null),
+    [trimmed],
+  );
 
-  // Three views, decided only by what is typed: nothing (trending), something new (suggestions), or the
-  // query whose results are in the URL (results).
-  const view = trimmed === "" ? "trending" : trimmed !== submitted ? "suggestions" : "results";
+  // Four views, decided only by what is typed: nothing (trending), a reference (open it), something new
+  // (suggestions), or the query whose results are in the URL (results).
+  const view =
+    trimmed === ""
+      ? "trending"
+      : trimmed !== submitted
+        ? typedReference
+          ? "reference"
+          : "suggestions"
+        : "results";
 
   const submit = (text: string) => {
     const next = text.trim();
     if (!next) return;
+    const action = decideSubmit(next);
+    if (action.kind === "open_reference") {
+      onOpenReference(action.reference);
+      return;
+    }
     setInput(next);
     onSubmit(next);
   };
@@ -135,14 +208,19 @@ export function DiscoverSearch({
     enabled: view === "suggestions" && debounced.length >= SUGGEST_MIN_CHARS,
   });
 
-  // Results start only for a submitted query. Verses come page by page; topics and images come from the
-  // unified call; a failure of the second never hides the first.
+  // Results start only for a submitted query. Verses come page by page from every edition at once (the
+  // shown edition first, so its results lead each rank); topics and images come from the unified call; a
+  // failure of the second never hides the first.
+  const editions = useMemo(
+    () => [translation, ...SEARCH_EDITIONS.filter((code) => code !== translation)],
+    [translation],
+  );
   const verses = useInfiniteQuery({
-    ...versesInfiniteOptions(run, translation, submitted),
+    ...allEditionsVersesOptions(run, editions, submitted),
     enabled: submitted !== "",
   });
   const overview = useQuery({
-    ...overviewOptions(run, translation, submitted),
+    ...overviewOptions(run, OVERVIEW_EDITION, submitted),
     enabled: submitted !== "",
   });
 
@@ -156,7 +234,7 @@ export function DiscoverSearch({
   }, [verses.data]);
 
   // Verse images appear only where the edition's terms allow images (see canExportImage).
-  const imagesAllowed = canExportImage(translation);
+  const imagesAllowed = canExportImage(OVERVIEW_EDITION);
   const imageIds = imagesAllowed ? (overview.data?.imageIds ?? []) : [];
 
   const topics = overview.data?.topics ?? [];
@@ -175,12 +253,17 @@ export function DiscoverSearch({
   const loadMoreFailed = verses.isFetchNextPageError;
   const loadMore = () => void verses.fetchNextPage();
 
+  // No edition could answer this search: hand it to the fallback search instead of showing an error. (A
+  // failed "Load more" keeps the results already shown.)
+  const firstPageFailed = verses.isError && !verses.data;
+  const handOff = Boolean(onUnavailable) && view === "results" && firstPageFailed;
+  useEffect(() => {
+    if (handOff) onUnavailable?.(submitted);
+  }, [handOff, onUnavailable, submitted]);
+
   return (
     <>
-      <div className="mt-4">
-        <TranslationChips value={translation} onChange={onTranslation} />
-      </div>
-      <div className="mt-4">
+      <div className="mt-5">
         <SearchField
           value={input}
           onChange={setInput}
@@ -188,15 +271,18 @@ export function DiscoverSearch({
             event.preventDefault();
             submit(input);
           }}
-          placeholder="Search topics, verses, phrases..."
-          label="Discover search"
+          placeholder="Search verses, topics, references..."
           maxLength={100}
-          hiddenFields={{ mode: "discover", t: translation }}
         />
       </div>
 
       <section className="mt-6" aria-live="polite" data-testid="discover-body">
-        {view === "trending" ? (
+        {view === "reference" && typedReference ? (
+          <ReferenceRow
+            reference={typedReference}
+            translation={typedReference.translation ?? readerTranslation}
+          />
+        ) : view === "trending" ? (
           <TrendingSection
             state={trending}
             onPick={submit}
@@ -210,9 +296,9 @@ export function DiscoverSearch({
             loading={suggestions.isFetching && !suggestions.data}
             onPick={submit}
           />
-        ) : verses.isPending ? (
+        ) : verses.isPending || handOff ? (
           <LoadingState />
-        ) : verses.isError ? (
+        ) : firstPageFailed ? (
           <ErrorState
             error={verses.error}
             translation={translation}
@@ -231,7 +317,7 @@ export function DiscoverSearch({
                 </button>
               }
             >
-              {`Discover couldn't find results for "${submitted}" in ${translation}. Try different words or a broader topic.`}
+              {`We couldn't find results for "${submitted}". Try different words, a broader topic, or a reference such as John 3:16.`}
             </StateMessage>
           </>
         ) : (
@@ -278,19 +364,54 @@ export function DiscoverSearch({
               </>
             ) : null}
             <ImagesSection
-              key={`${submitted}|${translation}`}
+              key={`${submitted}|${OVERVIEW_EDITION}`}
               allowed={imagesAllowed}
-              translation={translation}
+              translation={OVERVIEW_EDITION}
+              textTranslation={translation}
               ids={imageIds}
               run={run}
             />
           </>
         )}
       </section>
-      <p className="mt-8 text-center text-[11px] text-vs-text-secondary">
-        Discover search is powered by YouVersion.
-      </p>
     </>
+  );
+}
+
+/** A typed reference, offered as a direct link to the reader (same look as Verse Snap search's row). */
+function ReferenceRow({
+  reference,
+  translation,
+}: {
+  reference: NonNullable<ReturnType<typeof bibleService.parseReference>>;
+  translation: string;
+}) {
+  const label = `${reference.bookName} ${reference.chapter}${reference.verse === undefined ? "" : `:${reference.verse}`}`;
+  return (
+    <Link
+      to={
+        reference.verse === undefined
+          ? "/chapter/$translation/$book/$chapter"
+          : "/verse/$translation/$book/$chapter/$verse"
+      }
+      params={
+        reference.verse === undefined
+          ? { translation, book: reference.bookId, chapter: String(reference.chapter) }
+          : {
+              translation,
+              book: reference.bookId,
+              chapter: String(reference.chapter),
+              verse: String(reference.verse),
+            }
+      }
+      data-testid="search-reference"
+      className="block border-y border-vs-border/70 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      <span className="flex items-baseline gap-1.5">
+        <span className="text-[15px] font-bold tracking-tight text-vs-text">{label}</span>
+        <span className="text-[11px] font-medium text-vs-text-secondary">{translation}</span>
+      </span>
+    </Link>
   );
 }
 
@@ -335,35 +456,6 @@ function DiscoverVerseRow({
         <ResultRowContent reference={passage.label} translation={translation} text={shown} />
       </Link>
     </li>
-  );
-}
-
-function TranslationChips({
-  value,
-  onChange,
-}: {
-  value: string;
-  onChange: (code: string) => void;
-}) {
-  return (
-    <div role="radiogroup" aria-label="Bible translation" className="flex items-center gap-2">
-      {YOUVERSION_EDITIONS.map((edition) => {
-        const active = edition.code === value;
-        return (
-          <button
-            key={edition.code}
-            type="button"
-            role="radio"
-            aria-checked={active}
-            aria-label={`${edition.code}, ${edition.name}`}
-            onClick={() => onChange(edition.code)}
-            className={`rounded-full px-4 py-1.5 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${active ? "bg-vs-primary font-semibold text-vs-on-primary shadow-sm" : "border border-vs-border bg-vs-surface font-medium text-vs-text-secondary hover:text-vs-text"}`}
-          >
-            {edition.code}
-          </button>
-        );
-      })}
-    </div>
   );
 }
 
@@ -562,11 +654,15 @@ function TopicsSection({
 function ImagesSection({
   allowed,
   translation,
+  textTranslation,
   ids,
   run,
 }: {
   allowed: boolean;
+  /** The edition the images come from. */
   translation: string;
+  /** The edition the verse list is shown in; when the images come from another, its notice shows too. */
+  textTranslation: string;
   ids: readonly string[];
   run: DiscoverRunner;
 }) {
@@ -653,6 +749,9 @@ function ImagesSection({
             Show more images
           </button>
         </div>
+      ) : null}
+      {images.length > 0 && translation !== textTranslation ? (
+        <PublisherNotice translation={translation} />
       ) : null}
     </section>
   );

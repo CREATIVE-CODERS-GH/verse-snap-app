@@ -7,6 +7,7 @@ import {
   type DiscoverRequest,
   type DiscoverResult,
 } from "./youversion-discover-protocol";
+import type { DiscoverPassage } from "./youversion-discover-refs";
 import { getYouVersionEdition, YOUVERSION_EDITIONS } from "./translations";
 
 /** The server function, as the page gets it from `useServerFn`. */
@@ -113,6 +114,96 @@ export function versesInfiniteOptions(run: DiscoverRunner, translation: string, 
   });
 }
 
+/**
+ * Where each edition's results continue: its next page token, `null` once it has no more (or failed), and
+ * no entry before its first page.
+ */
+export type EditionCursor = Record<string, string | null>;
+
+export interface AllEditionsVersesPage {
+  /** This page's verses from every edition, alternating by rank, each verse once. */
+  passages: DiscoverPassage[];
+  next: EditionCursor;
+  didYouMean: string[];
+  searchInsteadFor: string | null;
+}
+
+/** Alternates several ranked lists (1st of each, then 2nd of each...) and keeps each passage once. */
+export function interleavePassages(
+  lists: readonly (readonly DiscoverPassage[])[],
+): DiscoverPassage[] {
+  const seen = new Set<string>();
+  const merged: DiscoverPassage[] = [];
+  const longest = Math.max(0, ...lists.map((list) => list.length));
+  for (let rank = 0; rank < longest; rank += 1) {
+    for (const list of lists) {
+      const passage = list[rank];
+      if (passage && !seen.has(passage.id)) {
+        seen.add(passage.id);
+        merged.push(passage);
+      }
+    }
+  }
+  return merged;
+}
+
+/**
+ * One search across every edition: each page asks every edition that still has results (in parallel, one
+ * request each) and merges them. An edition that fails is dropped for the rest of the search; the page
+ * fails only when every edition asked failed, with the first edition's typed error.
+ */
+export function allEditionsVersesOptions(
+  run: DiscoverRunner,
+  editions: readonly string[],
+  query: string,
+) {
+  return infiniteQueryOptions({
+    queryKey: ["discover", "verses-all", editions.join(","), query],
+    initialPageParam: {} as EditionCursor,
+    queryFn: async ({ pageParam, signal }): Promise<AllEditionsVersesPage> => {
+      const asked = editions.filter((code) => pageParam[code] !== null);
+      const settled = await Promise.allSettled(
+        asked.map((code) => {
+          const token = pageParam[code];
+          return callDiscover(
+            run,
+            { op: "verses", translation: code, query, ...(token ? { pageToken: token } : {}) },
+            signal,
+          );
+        }),
+      );
+      const found = settled.flatMap((result) =>
+        result.status === "fulfilled" ? [result.value] : [],
+      );
+      if (found.length === 0) {
+        const first = settled[0];
+        throw first && first.status === "rejected"
+          ? first.reason
+          : new DiscoverError("unavailable", "No edition to search.");
+      }
+      const next: EditionCursor = {};
+      for (const code of editions) {
+        const index = asked.indexOf(code);
+        const result = index === -1 ? undefined : settled[index];
+        next[code] =
+          result && result.status === "fulfilled" ? (result.value.nextPageToken ?? null) : null;
+      }
+      return {
+        passages: interleavePassages(found.map((page) => page.passages)),
+        next,
+        didYouMean: [...new Set(found.flatMap((page) => page.didYouMean))],
+        searchInsteadFor: found.find((page) => page.searchInsteadFor)?.searchInsteadFor ?? null,
+      };
+    },
+    getNextPageParam: (last) =>
+      Object.values(last.next).some((token) => token !== null) ? last.next : undefined,
+    staleTime: 2 * MINUTE,
+    gcTime: 5 * MINUTE,
+    retry: false,
+    networkMode: "always",
+  });
+}
+
 export function previewOptions(run: DiscoverRunner, translation: string, id: string) {
   return queryOptions({
     // Root and translation first: see SCRIPTURE_QUERY_ROOTS. One verse per query, requested only once its
@@ -166,7 +257,7 @@ export function describeDiscoverError(
     return {
       kind,
       title: "You're offline",
-      message: "Discover needs an internet connection. Reconnect and try again.",
+      message: "Reconnect to search, or enter a reference such as John 3:16.",
       ...extra,
     };
   }
@@ -175,7 +266,7 @@ export function describeDiscoverError(
       return {
         kind,
         title: "Connection problem",
-        message: "We couldn't reach YouVersion. Please check your connection and try again.",
+        message: "We couldn't reach the Bible service. Please check your connection and try again.",
         ...extra,
       };
     case "timeout":
@@ -199,21 +290,21 @@ export function describeDiscoverError(
       return {
         kind,
         title: `Not available in ${options.translation}`,
-        message: `Discover can't search ${options.translation} right now. Try another translation, or use Verse Snap search.`,
+        message: `Search can't look in ${options.translation} right now. Try another translation.`,
         ...extra,
       };
     case "disabled":
       return {
         kind,
-        title: "Discover isn't available",
-        message: "Discover search is switched off right now. Verse Snap search still works.",
+        title: "Search isn't available",
+        message: "Search is switched off right now. You can still open a verse by reference.",
         ...extra,
       };
     default:
       return {
         kind,
         title: "Search didn't finish",
-        message: "Discover search is unavailable right now. Please try again in a moment.",
+        message: "Search is unavailable right now. Please try again in a moment.",
         ...extra,
       };
   }

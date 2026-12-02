@@ -151,6 +151,17 @@ check(
   ),
 );
 check(
+  "the search bar is hidden when the page opens",
+  await ev("!document.querySelector('#saved-search')"),
+);
+await ev("document.querySelector('button[aria-label=\"Search saved\"]').click()");
+await waitFor("!!document.querySelector('#saved-search')", 5000);
+await sleep(150);
+check(
+  "tapping the search icon shows the bar and puts the cursor in it",
+  await ev("document.activeElement?.id === 'saved-search'"),
+);
+check(
   "the search bar sits under the toggle with the Verses placeholder",
   await ev(`(() => {
   const nav = document.querySelector('nav[aria-label="Saved sections"]').getBoundingClientRect();
@@ -197,12 +208,22 @@ check(
 await typeSearch("");
 check("no sideways scrolling on Verses", !(await sideways()));
 
-// header search icon focuses the bar
-await ev("document.querySelector('button[aria-label=\"Search saved\"]').click()");
-await sleep(200);
+// the header search icon closes the bar (clearing the search) and opens it again
+await typeSearch("romans");
+await ev("document.querySelector('button[aria-label=\"Close search\"]').click()");
+await waitFor("!document.querySelector('#saved-search')", 5000);
 check(
-  "the header search icon puts the cursor in the search bar",
-  await ev("document.activeElement?.id === 'saved-search'"),
+  "tapping the icon again hides the bar and clears the search (full list back)",
+  (await cards("Saved verses")) === 3,
+);
+await ev("document.querySelector('button[aria-label=\"Search saved\"]').click()");
+await waitFor("!!document.querySelector('#saved-search')", 5000);
+await sleep(150);
+check(
+  "reopened, the bar is empty and has the cursor",
+  await ev(
+    "document.activeElement?.id === 'saved-search' && document.querySelector('#saved-search').value === ''",
+  ),
 );
 
 // edit list

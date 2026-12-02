@@ -45,18 +45,25 @@ describe("Home screen", () => {
 describe("shared tab bar", () => {
   const nav = read("src/components/bottom-nav.tsx");
 
-  it("has the five approved tabs in order", () => {
+  it("has the four tabs in order: Home, Bible, Saved, Profile", () => {
     const labels = [...nav.matchAll(/<span className=\{LABEL_CLASS\}>(\w+)<\/span>/g)].map(
       (match) => match[1],
     );
-    expect([...labels].sort()).toEqual(["History", "Home", "Read", "Saved", "Settings"]);
-    expect(nav.indexOf('to="/"')).toBeLessThan(nav.indexOf("<ReadTab />"));
-    expect(nav.indexOf("<ReadTab />")).toBeLessThan(nav.indexOf('to="/saved"'));
-    expect(nav.indexOf('to="/saved"')).toBeLessThan(nav.indexOf('to="/history"'));
-    expect(nav.indexOf('to="/history"')).toBeLessThan(nav.indexOf('to="/settings"'));
+    expect([...labels].sort()).toEqual(["Bible", "Home", "Profile", "Saved"]);
+    expect(nav).toContain("grid-cols-4");
+    const bar = nav.slice(nav.indexOf("export function BottomNav"));
+    expect(bar.indexOf('to="/"')).toBeLessThan(bar.indexOf("<BibleTab />"));
+    expect(bar.indexOf("<BibleTab />")).toBeLessThan(bar.indexOf('to="/saved"'));
+    expect(bar.indexOf('to="/saved"')).toBeLessThan(bar.indexOf("<ProfileTab />"));
   });
 
-  it("keeps the Read tab opening the last-read chapter", () => {
+  it("moves History into Profile: no History tab, and Profile stays active on History", () => {
+    expect(nav).not.toContain('to="/history"');
+    expect(nav).toContain('to="/settings"');
+    expect(nav).toMatch(/\(settings\|history\)/);
+  });
+
+  it("keeps the Bible tab opening the last-read chapter", () => {
     expect(nav).toContain("getLastRead()");
     expect(nav).toContain('"/chapter/$translation/$book/$chapter"');
   });

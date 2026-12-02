@@ -14,10 +14,10 @@ const SCREENS = [
   ["/search?q=John%203%3A16", "Reference search", "John 3:16"],
   ["/saved", "Saved", "Saved"],
   ["/history", "History", "History"],
-  ["/settings", "Settings", "Settings"],
+  ["/settings", "Profile", "Profile"],
   ["/reflect/KJAV/john/3/16", "Reflection", "Save Note"],
 ];
-const TABS = "Home,Read,Saved,History,Settings";
+const TABS = "Home,Bible,Saved,Profile";
 
 const overflow = () => ev("document.documentElement.scrollWidth - innerWidth");
 const tabs = () =>

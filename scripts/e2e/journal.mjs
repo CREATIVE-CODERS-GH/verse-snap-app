@@ -200,8 +200,10 @@ check(
     "document.querySelector('nav[aria-label=\"Saved sections\"] a[aria-current=page]')?.getAttribute('aria-label') === 'Notes, 1'",
   ),
 );
+await ev("document.querySelector('button[aria-label=\"Search saved\"]').click()");
+await waitFor("!!document.querySelector('#saved-search')", 5000);
 check(
-  "the search bar sits under the toggle with the Notes placeholder",
+  "the search icon shows the search bar under the toggle with the Notes placeholder",
   await ev(
     "document.querySelector('#saved-search')?.placeholder === 'Search thoughts, tags, or scriptures...'",
   ),

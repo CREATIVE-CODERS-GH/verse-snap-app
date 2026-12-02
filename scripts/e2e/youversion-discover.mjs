@@ -252,42 +252,35 @@ const firstRowsReady = (n) =>
 const errorsOf = () =>
   b.state.errors.filter((e) => !/Failed to load resource|net::ERR|AbortError/.test(e));
 
-// ---------------------------------------------------------------------------------------------------------
-// 1. Verse Snap is the default; the switch offers both modes; opening Search sends nothing
-// ---------------------------------------------------------------------------------------------------------
-await go("/search", "!!document.querySelector('[data-testid=search-mode-switch]')");
-check(
-  "Search shows the Discover | Verse Snap switch, Verse Snap selected by default",
-  (await ev(
-    "[...document.querySelectorAll('[data-testid=search-mode-switch] button')].map((x) => x.innerText + ':' + x.getAttribute('aria-pressed')).join('|')",
-  )) === "Discover:false|Verse Snap:true",
-);
-check(
-  "Verse Snap mode keeps its own field",
-  (await ev("document.querySelector('input[name=q]')?.placeholder")) ===
-    "Search verses, references...",
-);
-check(
-  "Opening Search makes no YouVersion request",
-  upstream.length === 0,
-  JSON.stringify(upstream.map((c) => c.path + "?" + JSON.stringify(c.query)).slice(0, 4)),
-);
+// The placeholders tell the two search screens apart: the one search, and Verse Snap's own (the fallback).
+const ONE_SEARCH_PLACEHOLDER = "Search verses, topics, references...";
+const FALLBACK_PLACEHOLDER = "Search verses, references...";
+const placeholder = () => ev("document.querySelector('input[name=q]')?.placeholder ?? ''");
+const ON_FALLBACK = `document.querySelector('input[name=q]')?.placeholder === ${JSON.stringify(FALLBACK_PLACEHOLDER)}`;
+// YouVersion bible ids (src/lib/bible/translations.ts): every search asks both.
+const NIV_ID = "111";
+const AMP_ID = "1588";
 
 // ---------------------------------------------------------------------------------------------------------
-// 2. Discover opens on trending (the first request also proves the mock, not the real API, is in use)
+// 1-2. One search: no mode switch, no labels; it opens on trending (the first request also proves the mock,
+//      not the real API, is in use)
 // ---------------------------------------------------------------------------------------------------------
-await go("/search?mode=discover&t=NIV", "!!document.querySelector('[data-testid=trending-list]')");
+await go("/search", "!!document.querySelector('[data-testid=trending-list]')");
 if (upstream.length === 0) {
   console.error("No request reached the mock: the API address override is not active. Stopping.");
   process.exit(2);
 }
-check("Discover opens on trending searches", (await count("[data-testid=trending-list] li")) === 8);
+check("Search has no mode switch", (await count("[data-testid=search-mode-switch]")) === 0);
+check(
+  "Search names neither Discover, YouVersion nor 'Verse Snap search'",
+  !/Discover|YouVersion|Verse Snap search/.test(await bodyText()),
+);
+check("One search field for everything", (await placeholder()) === ONE_SEARCH_PLACEHOLDER);
+check("Search opens on trending searches", (await count("[data-testid=trending-list] li")) === 8);
 check("Exactly one trending request was sent", since(0, isPath("search-queries")).length === 1);
 check(
-  "Translation chips: NIV selected, AMP offered",
-  (await ev(
-    "[...document.querySelectorAll('[role=radio]')].map((x) => x.innerText + ':' + x.getAttribute('aria-checked')).join('|')",
-  )) === "NIV:true|AMP:false",
+  "No Bible version picker: every search looks in all versions",
+  (await count("[role=radio]")) === 0 && !/\bAMP\b/.test(await bodyText()),
 );
 await shot("01-discover-trending.png");
 
@@ -326,7 +319,7 @@ check(
 );
 
 // ---------------------------------------------------------------------------------------------------------
-// 4. Search: two calls, then only what is on screen
+// 4. Search: one verses call per version plus one topics/images call, then only what is on screen
 // ---------------------------------------------------------------------------------------------------------
 mark = upstream.length;
 await enter();
@@ -334,16 +327,29 @@ await waitFor(`document.querySelectorAll('${ROWS}').length === 10`, 15000);
 await waitFor(firstRowsReady(3), 15000);
 await sleep(700);
 check(
-  "URL carries mode, query and translation",
-  /mode=discover/.test(await pathname()) &&
-    /q=love/.test(await pathname()) &&
-    /t=NIV/.test(await pathname()),
+  "URL carries only the query (no mode, no version)",
+  !/mode=|t=/.test(await pathname()) && /q=love/.test(await pathname()),
+  await pathname(),
 );
 check("First page shows 10 verses", (await count(ROWS)) === 10);
+const versesAsked = since(mark, isPath("search-verses"));
 check(
-  "One verses request and one topics/images request were sent",
-  since(mark, isPath("search-verses")).length === 1 &&
-    since(mark, isPath("search-unified")).length === 1,
+  "Every version was searched: one verses request each for NIV and AMP",
+  versesAsked.length === 2 &&
+    [...new Set(versesAsked.map((c) => c.query.bible_id))].sort().join(",") ===
+      [AMP_ID, NIV_ID].sort().join(","),
+  JSON.stringify(versesAsked.map((c) => c.query.bible_id)),
+);
+check(
+  "One topics/images request, in AMP (the version whose terms allow verse images)",
+  since(mark, isPath("search-unified")).length === 1 &&
+    since(mark, isPath("search-unified"))[0].query.bible_id === AMP_ID,
+);
+check(
+  "A verse found in both versions is listed once",
+  (await ev(
+    `new Set([...document.querySelectorAll('${ROWS} a')].map((a) => a.getAttribute('href'))).size`,
+  )) === 10,
 );
 const initialPassages = since(mark, isPassage).length;
 check(
@@ -351,7 +357,7 @@ check(
   initialPassages >= 3 && initialPassages <= 10,
   String(initialPassages),
 );
-check("NIV never requests verse images", since(mark, isImage).length === 0);
+check("No verse image is requested before the images come near", since(mark, isImage).length === 0);
 check(
   "No identical request was sent twice",
   duplicates(mark).length === 0,
@@ -364,11 +370,6 @@ check(
   ),
 );
 check("NIV publisher notice shows", /Biblica/.test(await text("[data-testid=publisher-notice]")));
-check(
-  "NIV: images explained as unavailable, none shown",
-  (await count("[data-testid=discover-images] img")) === 0 &&
-    /aren.t shown for NIV/.test(await text("[data-testid=images-unavailable]")),
-);
 check(
   "Related topics and subtopics are listed",
   (await count("[data-testid=discover-topics] button")) === 4,
@@ -387,11 +388,11 @@ await scrollThrough();
 await sleep(800);
 const verseCalls = since(mark, isPath("search-verses"));
 check(
-  "Two Load more taps sent exactly two more verses requests (page tokens p1, p2)",
-  verseCalls.length === 3 &&
-    verseCalls[1].query.page_token === "p1" &&
-    verseCalls[2].query.page_token === "p2",
-  JSON.stringify(verseCalls.map((v) => v.query.page_token)),
+  "Two Load more taps asked each version for its next page (tokens p1, p2), nothing more",
+  verseCalls.length === 6 &&
+    verseCalls.filter((v) => v.query.page_token === "p1").length === 2 &&
+    verseCalls.filter((v) => v.query.page_token === "p2").length === 2,
+  JSON.stringify(verseCalls.map((v) => v.query.page_token ?? "-")),
 );
 const ids = since(mark, isPassage).map((c) => c.path.split("/").pop());
 check(
@@ -407,7 +408,8 @@ check(
 );
 check("Still no duplicate request", duplicates(mark).length === 0, duplicates(mark).join(","));
 await shot("04-discover-load-more.png");
-const nivFull = upstream.length - mark;
+// Images are counted on their own (section 8): every search now shows verse images when scrolled to.
+const nivFull = since(mark).filter((c) => !isImage(c)).length;
 
 // ---------------------------------------------------------------------------------------------------------
 // 6. A result opens the existing reader in the same edition (mock chapter)
@@ -426,10 +428,7 @@ check(
 // ---------------------------------------------------------------------------------------------------------
 // 7. Spelling help and topics
 // ---------------------------------------------------------------------------------------------------------
-await go(
-  "/search?mode=discover&t=NIV&q=forgivness",
-  "!!document.querySelector('[data-testid=did-you-mean]')",
-);
+await go("/search?q=forgivness", "!!document.querySelector('[data-testid=did-you-mean]')");
 check(
   "A misspelling offers 'Did you mean forgiveness?'",
   /Did you mean/.test(await text("[data-testid=did-you-mean]")) &&
@@ -451,18 +450,16 @@ check("Tapping a subtopic searches it", /q=calm/.test(await pathname()), await p
 await shot("06-discover-topics.png");
 
 // ---------------------------------------------------------------------------------------------------------
-// 8. AMP verse images: none until near the screen, 6 at a time, and they really load
+// 8. Verse images (from AMP): none until near the screen, 6 at a time, and they really load
 // ---------------------------------------------------------------------------------------------------------
-await go(
-  "/search?mode=discover&t=AMP&q=peace",
-  `document.querySelectorAll('${ROWS}').length === 10`,
-);
+const imageMark = upstream.length;
+await go("/search?q=peace", `document.querySelectorAll('${ROWS}').length === 10`);
 await waitFor(firstRowsReady(3), 15000);
 await sleep(600);
 mark = upstream.length;
 check(
   "No image record is requested while the images are far below the screen",
-  (await count("[data-testid=discover-images] img")) === 0 && since(0, isImage).length === 0,
+  (await count("[data-testid=discover-images] img")) === 0 && since(imageMark, isImage).length === 0,
 );
 await ev("document.querySelector('[data-testid=discover-images]')?.scrollIntoView()");
 await waitFor("document.querySelectorAll('[data-testid=discover-images] img').length === 6", 15000);
@@ -473,8 +470,8 @@ await waitFor(
 await sleep(300);
 check(
   "Exactly 6 image records are requested when the section comes near",
-  since(0, isImage).length === 6,
-  String(since(0, isImage).length),
+  since(imageMark, isImage).length === 6,
+  String(since(imageMark, isImage).length),
 );
 check(
   "The verse images actually load (decoded, non-zero size)",
@@ -495,7 +492,12 @@ check(
   "Images offer no download, share or copy control",
   (await count("[data-testid=discover-images] [download]")) === 0,
 );
-check("AMP shows the Lockman notice", /Lockman/.test(await text("[data-testid=publisher-notice]")));
+check(
+  "The AMP images carry the Lockman notice; the NIV verse list keeps Biblica's",
+  (await ev(
+    "[...document.querySelectorAll('[data-testid=discover-images] [data-testid=publisher-notice]')].some((n) => /Lockman/.test(n.innerText))",
+  )) && /Biblica/.test(await text("[data-testid=publisher-notice]")),
+);
 await shot("07-discover-results-amp-images.png");
 await clickText(/Show more images/, "[data-testid=discover-images]");
 await waitFor(
@@ -504,7 +506,7 @@ await waitFor(
 );
 check(
   "'Show more images' requests the next 6 only (12 in all, never more)",
-  since(0, isImage).length === 12,
+  since(imageMark, isImage).length === 12,
 );
 check(
   "The images section ends when the ids run out",
@@ -512,19 +514,7 @@ check(
     "![...document.querySelectorAll('[data-testid=discover-images] button')].some((x) => /Show more images/.test(x.innerText))",
   ),
 );
-const ampImages = since(0, isImage).length;
-
-// 9. Switching translation keeps the query and applies NIV's rules without extra image calls
-mark = upstream.length;
-await ev(
-  "[...document.querySelectorAll('[role=radio]')].find((x) => x.innerText === 'NIV').click()",
-);
-await waitFor("/t=NIV/.test(location.search)", 10000);
-await waitFor("!!document.querySelector('[data-testid=images-unavailable]')", 15000);
-check(
-  "Switching to NIV keeps the query and requests no images",
-  /q=peace/.test(await pathname()) && since(mark, isImage).length === 0,
-);
+const ampImages = since(imageMark, isImage).length;
 
 // ---------------------------------------------------------------------------------------------------------
 // 10. Empty state, permission denied
@@ -533,15 +523,15 @@ check(
 await waitFor(firstRowsReady(3), 15000);
 await sleep(1500);
 mark = upstream.length;
-await go("/search?mode=discover&t=NIV&q=zxqvwkjh", "/Nothing found/.test(document.body.innerText)");
+await go("/search?q=zxqvwkjh", "/Nothing found/.test(document.body.innerText)");
 await sleep(600);
 check(
   "A nonsense query shows the 'Nothing found' empty state",
   /Nothing found/.test(await bodyText()) && /See trending searches/.test(await bodyText()),
 );
 check(
-  "The empty state makes only the two search calls (no text, no images)",
-  since(mark).length === 2 &&
+  "The empty state makes only the three search calls: NIV, AMP, topics (no text, no images)",
+  since(mark).length === 3 &&
     since(mark, isPassage).length === 0 &&
     since(mark, isImage).length === 0,
   String(since(mark).length),
@@ -553,45 +543,38 @@ check(
 );
 await shot("08-discover-empty.png");
 
-await go(
-  "/search?mode=discover&t=AMP&q=forbiddenq",
-  "/Not available in AMP/.test(document.body.innerText)",
-);
+await go("/search?q=forbiddenq", ON_FALLBACK);
 check(
-  "A refused translation says it is not available, and offers no pointless retry",
-  /Not available in AMP/.test(await bodyText()) &&
-    !(await ev(
-      "[...document.querySelectorAll('button')].some((x) => /^Try again$/.test(x.innerText.trim()))",
-    )),
+  "When every version refuses, the search quietly falls back to Verse Snap search: no error, no labels",
+  !/Not available in AMP/.test(await bodyText()) &&
+    /forbiddenq/.test(await ev("document.querySelector('input[name=q]')?.value ?? ''")),
 );
-await shot("09-discover-denied.png");
+await shot("09-search-denied-fallback.png");
 
 // ---------------------------------------------------------------------------------------------------------
-// 11. Throttling: Discover stops, Bible reading stops with it, and both resume together
+// 11. Throttling: YouVersion search falls back, Bible reading pauses with it, and both resume together
 // ---------------------------------------------------------------------------------------------------------
 mark = upstream.length;
-await go(
-  "/search?mode=discover&t=NIV&q=throttleme",
-  "/Slow down a moment/.test(document.body.innerText)",
-);
+await go("/search?q=throttleme", ON_FALLBACK);
 check(
-  "A 429 shows 'Slow down a moment' with YouVersion's own wait (6 seconds)",
-  /Slow down a moment/.test(await bodyText()) && /about 6 seconds/.test(await bodyText()),
+  "A 429 quietly falls back to Verse Snap search instead of an error",
+  !/Slow down a moment/.test(await bodyText()),
   (await bodyText()).slice(0, 120),
 );
-await shot("10-discover-rate-limited.png");
+await shot("10-search-rate-limited-fallback.png");
 const throttled = since(mark).length;
 check(
   "Only the in-flight calls reached YouVersion before the pause",
-  throttled >= 1 && throttled <= 2,
+  throttled >= 1 && throttled <= 3,
   String(throttled),
 );
 await clearInput();
 await typeSlowly("hope", 40);
 await enter();
-await waitFor("/Slow down a moment/.test(document.body.innerText)", 10000);
+await waitFor(`/q=hope/.test(location.search) && ${ON_FALLBACK}`, 10000);
+await sleep(600);
 check(
-  "While throttled, a new search sends NOTHING to YouVersion",
+  "While throttled, a new search sends NOTHING to YouVersion and falls back again",
   since(mark).length === throttled,
   `${since(mark).length - throttled} extra`,
 );
@@ -611,16 +594,13 @@ check(
   "After the Retry-After, Bible reading works again",
   (await count("[data-verse-block]")) >= 20 && since(0, isChapter).length === chaptersBefore + 1,
 );
-await go(
-  "/search?mode=discover&t=NIV&q=hope",
-  `document.querySelectorAll('${ROWS}').length === 10`,
-);
+await go("/search?q=hope", `document.querySelectorAll('${ROWS}').length === 10`);
 check("...and Discover works again", (await count(ROWS)) === 10);
 
 // ---------------------------------------------------------------------------------------------------------
 // 12. Offline, then back online
 // ---------------------------------------------------------------------------------------------------------
-await go("/search?mode=discover&t=NIV", "!!document.querySelector('[data-testid=trending-list]')");
+await go("/search", "!!document.querySelector('[data-testid=trending-list]')");
 await send("Network.emulateNetworkConditions", {
   offline: true,
   latency: 0,
@@ -629,38 +609,54 @@ await send("Network.emulateNetworkConditions", {
 });
 await typeSlowly("grace", 30);
 await enter();
-await waitFor("/You.re offline|Connection problem/.test(document.body.innerText)", 20000);
+await waitFor(ON_FALLBACK, 20000);
 check(
-  "Offline: Discover says so and offers Try again",
-  /You.re offline|Connection problem/.test(await bodyText()) &&
-    (await ev(
-      "[...document.querySelectorAll('button')].some((x) => /^Try again$/.test(x.innerText.trim()))",
-    )),
+  "Offline: the search quietly falls back to Verse Snap search (no YouVersion error)",
+  (await placeholder()) === FALLBACK_PLACEHOLDER && !/You.re offline/.test(await bodyText()),
 );
-await shot("11-discover-offline.png");
+await shot("11-search-offline-fallback.png");
 await send("Network.emulateNetworkConditions", {
   offline: false,
   latency: 0,
   downloadThroughput: -1,
   uploadThroughput: -1,
 });
-await clickText(/^Try again$/);
+await clearInput();
+await typeSlowly("mercy", 30);
+await enter();
 await waitFor(`document.querySelectorAll('${ROWS}').length > 0`, 20000);
-check("Back online, Try again loads the results", (await count(ROWS)) > 0);
+check("Back online, the next search uses YouVersion search again", (await count(ROWS)) > 0);
 
 // ---------------------------------------------------------------------------------------------------------
-// 13. Switching modes sends nothing; privacy and storage
+// 13. References open directly and never reach YouVersion search; privacy and storage
 // ---------------------------------------------------------------------------------------------------------
-await go("/search?mode=discover&t=NIV", "!!document.querySelector('[data-testid=trending-list]')");
+await go("/search", "!!document.querySelector('[data-testid=trending-list]')");
 mark = upstream.length;
-await clickText(/^Verse Snap$/, "[data-testid=search-mode-switch]");
-await waitFor("!location.search.includes('mode=discover')", 10000);
-await sleep(600);
-check("Switching to Verse Snap sends nothing to YouVersion", since(mark).length === 0);
+await typeSlowly("John 3:16", 40);
+await waitFor("!!document.querySelector('[data-testid=search-reference]')", 8000);
+await sleep(700);
 check(
-  "Back in Verse Snap mode the original field is shown",
-  (await ev("document.querySelector('input[name=q]')?.getAttribute('placeholder')")) ===
-    "Search verses, references...",
+  "Typing a reference offers it directly and asks YouVersion for nothing",
+  since(mark).length === 0,
+  JSON.stringify(since(mark).map((c) => c.path)),
+);
+await enter();
+await waitFor("location.pathname.startsWith('/verse/')", 10000);
+check(
+  "Enter on a reference opens the verse directly",
+  /^\/verse\/[A-Z]+\/john\/3\/16/.test(await pathname()),
+  await pathname(),
+);
+check(
+  "...without sending it to YouVersion search",
+  since(mark, isPath("search-verses")).length === 0 &&
+    since(mark, isPath("search-queries")).length === 0,
+);
+await go("/search?q=Romans%208%3A28", "location.pathname.startsWith('/verse/')");
+check(
+  "A reference in the address opens the verse directly",
+  /^\/verse\/[A-Z]+\/romans\/8\/28/.test(await pathname()),
+  await pathname(),
 );
 
 const direct = browserRequests.filter(
@@ -677,10 +673,7 @@ check(
   "Every upstream request carried the app key from the server",
   upstream.length > 0 && upstream.every((c) => c.hasKey),
 );
-await go(
-  "/search?mode=discover&t=NIV&q=love",
-  `document.querySelectorAll('${ROWS}').length === 10`,
-);
+await go("/search?q=love", `document.querySelectorAll('${ROWS}').length === 10`);
 await waitFor(firstRowsReady(3), 15000);
 const stored = await ev(`(async () => {
   let local = 0;
@@ -703,10 +696,10 @@ check(
 // ---------------------------------------------------------------------------------------------------------
 console.log("\nUpstream requests, counted at the mock:");
 console.log(
-  `  NIV search, first screen ........ ${nivInitial}  (1 verses + 1 topics/images + ${initialPassages} visible previews)`,
+  `  search, first screen ............ ${nivInitial}  (2 verses (NIV + AMP) + 1 topics/images + ${initialPassages} visible previews)`,
 );
 console.log(
-  `  NIV, all 30 results read ........ ${nivFull}  (3 verses pages + 1 topics/images + up to 25 previews)`,
+  `  all 30 results read ............. ${nivFull}  (3 pages x 2 versions + 1 topics/images + up to 25 previews; images not counted)`,
 );
 console.log(
   `  AMP images (12 shown) ........... ${ampImages}  (6 image records per group, only when scrolled to)`,
@@ -715,11 +708,15 @@ console.log(
   `  typing 'love' ................... 2  (suggestions for 'lov' and 'love'; none for 1 letter)`,
 );
 check(
-  "A search's first screen stays within 12 upstream requests",
-  nivInitial <= 12,
+  "A search's first screen stays within 13 upstream requests (one more than one version)",
+  nivInitial <= 13,
   String(nivInitial),
 );
-check("Reading all 30 results stays within 29 upstream requests", nivFull <= 29, String(nivFull));
+check(
+  "Reading all 30 results stays within 32 upstream requests (three more than one version)",
+  nivFull <= 32,
+  String(nivFull),
+);
 
 // Close the browser properly so no test browser outlives the run.
 await send("Browser.close").catch(() => {});

@@ -24,7 +24,6 @@ import {
   UnindexedNotice,
 } from "@/components/search-results";
 import { DiscoverSearchPage } from "@/components/discover-search";
-import { SearchModeSwitch } from "@/components/search-mode-switch";
 import { SparkleIcon } from "@/components/stitch-icons";
 import {
   aiSearchQueryOptions,
@@ -62,21 +61,11 @@ import { trackEvent } from "@/lib/analytics";
 import { YOUVERSION_DISCOVER_ENABLED } from "@/lib/bible/youversion-discover-schema";
 
 export const Route = createFileRoute("/search")({
-  // `mode=discover` (with an optional `t` edition) selects the YouVersion-powered Discover search; every
-  // other URL is Verse Snap's own search, exactly as before.
-  validateSearch: (
-    search: Record<string, unknown>,
-  ): { q?: string; mode?: "discover"; t?: string } => {
+  // `q` is the search. Old links' `mode=discover` and `t` (the removed edition picker) are simply dropped:
+  // there is one search, and it looks in every edition.
+  validateSearch: (search: Record<string, unknown>): { q?: string } => {
     const value = search["q"];
-    const mode = search["mode"] === "discover" ? ("discover" as const) : undefined;
-    const edition = search["t"];
-    return {
-      ...(typeof value === "string" && value.trim() ? { q: value } : {}),
-      ...(mode ? { mode } : {}),
-      ...(mode && typeof edition === "string" && /^[A-Z]{2,12}$/.test(edition)
-        ? { t: edition }
-        : {}),
-    };
+    return typeof value === "string" && value.trim() ? { q: value } : {};
   },
   head: () => ({
     meta: [
@@ -97,16 +86,25 @@ export const Route = createFileRoute("/search")({
   component: SearchPage,
 });
 
+/**
+ * One search bar, no labels. With YouVersion search switched on, references open directly and words and
+ * topics are searched by YouVersion (DiscoverSearchPage). When YouVersion can't answer a search (offline,
+ * throttled, refused, switched off on the server), that same search quietly falls back to Verse Snap's own
+ * search. With the switch off, Verse Snap's own search is the only one, exactly as before.
+ */
 function SearchPage() {
-  const { mode } = Route.useSearch();
-  return YOUVERSION_DISCOVER_ENABLED && mode === "discover" ? (
-    <DiscoverSearchPage />
-  ) : (
-    <VerseSnapSearchPage />
-  );
+  const { q } = Route.useSearch();
+  const [fallbackFor, setFallbackFor] = useState<string | null>(null);
+  if (!YOUVERSION_DISCOVER_ENABLED || (q !== undefined && fallbackFor === q)) {
+    return <VerseSnapSearchPage />;
+  }
+  return <DiscoverSearchPage onUnavailable={setFallbackFor} />;
 }
 
-/** Verse Snap's own search: reference, keyword and phrase search. Unchanged apart from the mode switch. */
+/**
+ * Verse Snap's own search: reference, keyword and phrase search. Kept, but no longer shown on its own when
+ * YouVersion search is on: it is the fallback for searches YouVersion can't answer.
+ */
 function VerseSnapSearchPage() {
   const { q } = Route.useSearch();
   const [query, setQuery] = useState(q ?? "");
@@ -389,11 +387,6 @@ function VerseSnapSearchPage() {
 
   return (
     <AppShell variant="stitch" hideNav header={<ScreenHeader title="Search" onBack={goBack} />}>
-      {YOUVERSION_DISCOVER_ENABLED ? (
-        <div className="pt-5">
-          <SearchModeSwitch mode="verse-snap" />
-        </div>
-      ) : null}
       <div className="pt-5">
         <SearchField
           value={query}

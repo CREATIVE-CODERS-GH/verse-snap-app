@@ -128,7 +128,8 @@ await waitFor("!document.querySelector('main a[href=\"/verse/KJAV/john/3/16\"]')
 check("Saved: removing the verse clears it from this device", (await stored(SAVED)).length === 0);
 
 await go("/history", "document.body.innerText.includes('Romans 12')");
-await clickText(/^Clear$/, "main");
+// "Clear" sits in the History header bar (next to Back to Profile).
+await clickText(/^Clear$/, "header");
 await waitFor("!!document.querySelector('[role=alertdialog]')", 5000);
 await clickText(/^Clear history$/, "[role=alertdialog]");
 await waitFor(
